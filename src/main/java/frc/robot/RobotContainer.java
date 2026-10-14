@@ -96,6 +96,7 @@ public class RobotContainer {
         break;
     }
 
+<<<<<<< Updated upstream
     intake =
         new Intake(
             createMechanismMotorIO(IntakeConstants.leftDeployCanId),
@@ -121,6 +122,8 @@ public class RobotContainer {
             createMechanismMotorIO(ShooterConstants.drumRightACanId),
             createMechanismMotorIO(ShooterConstants.drumRightBCanId));
 
+=======
+>>>>>>> Stashed changes
     RobotState.getInstance()
         .setPoseSupplier(drive::getPose); // TODO: Make these point to real systems
     // RobotState.getInstance().setSpeedSupplier(drive::getChassisSpeeds);
