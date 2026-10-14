@@ -23,6 +23,8 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOSpark;
+import frc.robot.util.RobotState;
+
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -77,6 +79,14 @@ public class RobotContainer {
                 new ModuleIO() {});
         break;
     }
+
+    RobotState.getInstance().setPoseSupplier(drive::getPose); // TODO: Make these point to real systems
+    // RobotState.getInstance().setSpeedSupplier(drive::getChassisSpeeds);
+    // RobotState.getInstance().setModuleStateSupplier(drive::getModuleStates);
+    // RobotState.getInstance().setAccelerationSupplier(drive::getAcceleration);
+    // RobotState.getInstance().setFlywheelRpsSupplier(flywheel::getAverageVelocity);
+    // RobotState.getInstance().setHoodAngleSupplier(hood::getHoodAngle);
+    // RobotState.getInstance().setGyroAngleRateSupplier(drive::getGyroAngleRate);
 
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
