@@ -2,8 +2,6 @@ package frc.robot.subsystems.shooter;
 
 import org.littletonrobotics.junction.Logger;
 
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-
 public class ShotCalculator {
   private static ShotCalculator instance = new ShotCalculator();
 
@@ -51,7 +49,8 @@ public class ShotCalculator {
   public void publishShotParameters() { // TODO: Also needs to be periodic.
     var params = getLatest();
     Logger.recordOutput("ShotCalculator/ShotParameters", params);
-    // Logger.recordOutput("ShotCalculator/TargetPose", targetPose); // TODO: implement zones for doing targets. check ms2026
+    // Logger.recordOutput("ShotCalculator/TargetPose", targetPose); // TODO: implement zones for
+    // doing targets. check ms2026
     // Logger.recordOutput("swingVelocityX", swingVelocityX);
     // Logger.recordOutput("swingVelocityY", swingVelocityY);
     // Logger.recordOutput("anglerratepose", hoodAngle);

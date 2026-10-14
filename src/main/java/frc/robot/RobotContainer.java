@@ -16,15 +16,26 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.Constants.BeltBedConstants;
+import frc.robot.Constants.FeederConstants;
+import frc.robot.Constants.HoodConstants;
+import frc.robot.Constants.IntakeConstants;
+import frc.robot.Constants.ShooterConstants;
 import frc.robot.commands.DriveCommands;
+import frc.robot.subsystems.beltbed.BeltBed;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOSpark;
+import frc.robot.subsystems.feeder.Feeder;
+import frc.robot.subsystems.hood.Hood;
+import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.shooter.Shooter;
+import frc.robot.util.MotorIO;
+import frc.robot.util.MotorIOSparkMax;
 import frc.robot.util.RobotState;
-
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -36,6 +47,11 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 public class RobotContainer {
   // Subsystems
   private final Drive drive;
+  private final Intake intake;
+  private final BeltBed beltBed;
+  private final Feeder feeder;
+  private final Hood hood;
+  private final Shooter shooter;
 
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
@@ -80,7 +96,33 @@ public class RobotContainer {
         break;
     }
 
-    RobotState.getInstance().setPoseSupplier(drive::getPose); // TODO: Make these point to real systems
+    intake =
+        new Intake(
+            createMechanismMotorIO(IntakeConstants.leftDeployCanId),
+            createMechanismMotorIO(IntakeConstants.rightDeployCanId),
+            createMechanismMotorIO(IntakeConstants.leftRollerCanId),
+            createMechanismMotorIO(IntakeConstants.rightRollerCanId));
+    beltBed =
+        new BeltBed(
+            createMechanismMotorIO(BeltBedConstants.pivotCanId),
+            createMechanismMotorIO(BeltBedConstants.rollerCanId));
+    feeder =
+        new Feeder(
+            createMechanismMotorIO(FeederConstants.leftRollerCanId),
+            createMechanismMotorIO(FeederConstants.rightRollerCanId));
+    hood =
+        new Hood(
+            createMechanismMotorIO(HoodConstants.leftPivotCanId),
+            createMechanismMotorIO(HoodConstants.rightPivotCanId));
+    shooter =
+        new Shooter(
+            createMechanismMotorIO(ShooterConstants.drumLeftACanId),
+            createMechanismMotorIO(ShooterConstants.drumLeftBCanId),
+            createMechanismMotorIO(ShooterConstants.drumRightACanId),
+            createMechanismMotorIO(ShooterConstants.drumRightBCanId));
+
+    RobotState.getInstance()
+        .setPoseSupplier(drive::getPose); // TODO: Make these point to real systems
     // RobotState.getInstance().setSpeedSupplier(drive::getChassisSpeeds);
     // RobotState.getInstance().setModuleStateSupplier(drive::getModuleStates);
     // RobotState.getInstance().setAccelerationSupplier(drive::getAcceleration);
@@ -149,6 +191,13 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
                     drive)
                 .ignoringDisable(true));
+  }
+
+  /** Only real mode creates CAN devices. Mechanism physics simulation is not implemented yet. */
+  private static MotorIO createMechanismMotorIO(int canId) {
+    return Constants.currentMode == Constants.Mode.REAL
+        ? new MotorIOSparkMax(canId)
+        : new MotorIO() {};
   }
 
   /**

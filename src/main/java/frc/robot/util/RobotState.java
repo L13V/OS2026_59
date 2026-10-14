@@ -12,151 +12,157 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import frc.robot.subsystems.shooter.ShotCalculator;
-
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
 public class RobotState {
-	private static RobotState instance;
-	// private Zones zones = new Zones();
+  private static RobotState instance;
+  // private Zones zones = new Zones();
 
-	public static enum GlobalStates {
-		IDLE, INTAKING, SHOOTING
-	}
+  public static enum GlobalStates {
+    IDLE,
+    INTAKING,
+    SHOOTING
+  }
 
-	public GlobalStates globalState = GlobalStates.IDLE;
+  public GlobalStates globalState = GlobalStates.IDLE;
 
-	public static RobotState getInstance() { //
-		if (instance == null)
-			instance = new RobotState();
-		return instance;
-	}
+  public static RobotState getInstance() { //
+    if (instance == null) instance = new RobotState();
+    return instance;
+  }
 
-	// Create an initial pose for the supplier to overwrite.
-	private Supplier<Pose2d> poseSupplier = Pose2d::new;
-	private Supplier<ChassisSpeeds> speedSupplier = ChassisSpeeds::new;
-	private Supplier<SwerveModuleState[]> moduleStateSupplier = () -> new SwerveModuleState[]{new SwerveModuleState(),
-			new SwerveModuleState(), new SwerveModuleState(), new SwerveModuleState()};
-	private Supplier<double[]> accelerationSupplier = () -> new double[]{0.0, 0.0, 0.0};
-	private Supplier<Double> flywheelRpsSupplier = () -> 0.0;
-	private Supplier<Double> hoodAngleSupplier = () -> 0.0;
-	private Supplier<Double> gyroAngleRateSupplier = () -> 0.0;
+  // Create an initial pose for the supplier to overwrite.
+  private Supplier<Pose2d> poseSupplier = Pose2d::new;
+  private Supplier<ChassisSpeeds> speedSupplier = ChassisSpeeds::new;
+  private Supplier<SwerveModuleState[]> moduleStateSupplier =
+      () ->
+          new SwerveModuleState[] {
+            new SwerveModuleState(),
+            new SwerveModuleState(),
+            new SwerveModuleState(),
+            new SwerveModuleState()
+          };
+  private Supplier<double[]> accelerationSupplier = () -> new double[] {0.0, 0.0, 0.0};
+  private Supplier<Double> flywheelRpsSupplier = () -> 0.0;
+  private Supplier<Double> hoodAngleSupplier = () -> 0.0;
+  private Supplier<Double> gyroAngleRateSupplier = () -> 0.0;
 
-	private Pose2d[] activePPTrajectory = new Pose2d[0];
-	private Pose2d[] previewPPTrajectory = new Pose2d[0];
+  private Pose2d[] activePPTrajectory = new Pose2d[0];
+  private Pose2d[] previewPPTrajectory = new Pose2d[0];
 
-	Field2d field = new Field2d();
+  Field2d field = new Field2d();
 
-	/*
-	 * Setting Suppliers
-	 */
-	public void setPoseSupplier(Supplier<Pose2d> supplier) {
-		this.poseSupplier = supplier;
-	}
+  /*
+   * Setting Suppliers
+   */
+  public void setPoseSupplier(Supplier<Pose2d> supplier) {
+    this.poseSupplier = supplier;
+  }
 
-	public void setSpeedSupplier(Supplier<ChassisSpeeds> supplier) {
-		this.speedSupplier = supplier;
-	}
+  public void setSpeedSupplier(Supplier<ChassisSpeeds> supplier) {
+    this.speedSupplier = supplier;
+  }
 
-	public void setModuleStateSupplier(Supplier<SwerveModuleState[]> supplier) {
-		this.moduleStateSupplier = supplier;
-	}
+  public void setModuleStateSupplier(Supplier<SwerveModuleState[]> supplier) {
+    this.moduleStateSupplier = supplier;
+  }
 
-	public void setAccelerationSupplier(Supplier<double[]> supplier) {
-		this.accelerationSupplier = supplier;
-	}
+  public void setAccelerationSupplier(Supplier<double[]> supplier) {
+    this.accelerationSupplier = supplier;
+  }
 
-	public void setFlywheelRpsSupplier(Supplier<Double> supplier) {
-		this.flywheelRpsSupplier = supplier;
-	}
+  public void setFlywheelRpsSupplier(Supplier<Double> supplier) {
+    this.flywheelRpsSupplier = supplier;
+  }
 
-	public void setHoodAngleSupplier(Supplier<Double> supplier) {
-		this.hoodAngleSupplier = supplier;
-	}
+  public void setHoodAngleSupplier(Supplier<Double> supplier) {
+    this.hoodAngleSupplier = supplier;
+  }
 
-	public void setGyroAngleRateSupplier(Supplier<Double> supplier) {
-		this.gyroAngleRateSupplier = supplier;
-	}
+  public void setGyroAngleRateSupplier(Supplier<Double> supplier) {
+    this.gyroAngleRateSupplier = supplier;
+  }
 
-	public void setActivePathPlannerTrajectory(Pose2d[] trajectory) {
-		activePPTrajectory = trajectory;
-	}
+  public void setActivePathPlannerTrajectory(Pose2d[] trajectory) {
+    activePPTrajectory = trajectory;
+  }
 
-	public void setPreviewPathPlannerTrajectory(Pose2d[] trajectory) {
-		previewPPTrajectory = trajectory;
-	}
-	/*
-	 * Getters
-	 */
+  public void setPreviewPathPlannerTrajectory(Pose2d[] trajectory) {
+    previewPPTrajectory = trajectory;
+  }
+  /*
+   * Getters
+   */
 
-	public Pose2d getRobotPose() {
-		return poseSupplier.get();
-	}
+  public Pose2d getRobotPose() {
+    return poseSupplier.get();
+  }
 
-	public Rotation2d getRotation() {
-		return poseSupplier.get().getRotation();
-	}
+  public Rotation2d getRotation() {
+    return poseSupplier.get().getRotation();
+  }
 
-	public ChassisSpeeds getChassisSpeeds() {
-		return speedSupplier.get();
-	}
+  public ChassisSpeeds getChassisSpeeds() {
+    return speedSupplier.get();
+  }
 
-	public ChassisSpeeds getFieldSpeeds() {
-		return ChassisSpeeds.fromRobotRelativeSpeeds(getChassisSpeeds(), getRotation());
-	}
+  public ChassisSpeeds getFieldSpeeds() {
+    return ChassisSpeeds.fromRobotRelativeSpeeds(getChassisSpeeds(), getRotation());
+  }
 
-	public SwerveModuleState[] getModuleStates() {
-		return moduleStateSupplier.get();
-	}
+  public SwerveModuleState[] getModuleStates() {
+    return moduleStateSupplier.get();
+  }
 
-	public double[] getAcceleration() {
-		return accelerationSupplier.get();
-	}
+  public double[] getAcceleration() {
+    return accelerationSupplier.get();
+  }
 
-	public double getFlywheelRps() {
-		return flywheelRpsSupplier.get();
-	}
+  public double getFlywheelRps() {
+    return flywheelRpsSupplier.get();
+  }
 
-	public double getHoodAngle() {
-		return hoodAngleSupplier.get();
-	}
+  public double getHoodAngle() {
+    return hoodAngleSupplier.get();
+  }
 
-	public Double getGyroAngleRate() {
-		return gyroAngleRateSupplier.get();
-	}
+  public Double getGyroAngleRate() {
+    return gyroAngleRateSupplier.get();
+  }
 
-	public Double getBatteryVoltage() {
-		return RobotController.getBatteryVoltage();
-	}
-	public void setGlobalState(GlobalStates newState) {
-		globalState = newState;
-	}
+  public Double getBatteryVoltage() {
+    return RobotController.getBatteryVoltage();
+  }
 
-	public GlobalStates getGlobalState() {
-		return globalState;
-	}
+  public void setGlobalState(GlobalStates newState) {
+    globalState = newState;
+  }
 
-	/*
-	 * Misc
-	 */
-	public void publishState() {
-		Pose2d robotpose = RobotState.getInstance().getRobotPose();
+  public GlobalStates getGlobalState() {
+    return globalState;
+  }
 
-		Logger.recordOutput("RobotState/BaseRobotPose", robotpose);
-		Logger.recordOutput("RobotState/GlobalState", globalState);
+  /*
+   * Misc
+   */
+  public void publishState() {
+    Pose2d robotpose = RobotState.getInstance().getRobotPose();
 
-		field.setRobotPose(robotpose);
+    Logger.recordOutput("RobotState/BaseRobotPose", robotpose);
+    Logger.recordOutput("RobotState/GlobalState", globalState);
 
-		if (DriverStation.isAutonomousEnabled()) {
-			field.getObject("currentTrajectory").setPoses(AllianceFlipUtil.apply(activePPTrajectory));
+    field.setRobotPose(robotpose);
 
-		} else if (DriverStation.isDisabled()) {
-			field.getObject("currentTrajectory").setPoses(AllianceFlipUtil.apply(previewPPTrajectory));
-		} else {
-			field.getObject("currentTrajectory").setPoses(new Pose2d[0]);
-		}
+    if (DriverStation.isAutonomousEnabled()) {
+      field.getObject("currentTrajectory").setPoses(AllianceFlipUtil.apply(activePPTrajectory));
 
-		SmartDashboard.putData("Field", field);
-	}
+    } else if (DriverStation.isDisabled()) {
+      field.getObject("currentTrajectory").setPoses(AllianceFlipUtil.apply(previewPPTrajectory));
+    } else {
+      field.getObject("currentTrajectory").setPoses(new Pose2d[0]);
+    }
+
+    SmartDashboard.putData("Field", field);
+  }
 }
