@@ -126,50 +126,6 @@ public final class Constants { // TODO: Make zones applicable for drum
     private DriveConstants() {}
   }
 
-  /** Motor CAN IDs from the RamCAN OS2026 device list. */
-  public static final class BeltBedConstants {
-    public static final int pivotCanId = 48;
-    public static final int rollerCanId = 49;
-
-    private BeltBedConstants() {}
-  }
-
-  /** Motor CAN IDs from the RamCAN OS2026 device list. */
-  public static final class FeederConstants {
-    public static final int leftRollerCanId = 50;
-    public static final int rightRollerCanId = 51;
-
-    private FeederConstants() {}
-  }
-
-  /** Motor CAN IDs from the RamCAN OS2026 device list. */
-  public static final class HoodConstants {
-    public static final int leftPivotCanId = 52;
-    public static final int rightPivotCanId = 53;
-
-    private HoodConstants() {}
-  }
-
-  /** Motor CAN IDs from the RamCAN OS2026 device list. */
-  public static final class IntakeConstants {
-    public static final int leftDeployCanId = 44;
-    public static final int rightDeployCanId = 45;
-    public static final int leftRollerCanId = 46;
-    public static final int rightRollerCanId = 47;
-
-    private IntakeConstants() {}
-  }
-
-  /** Motor CAN IDs from the RamCAN OS2026 device list. */
-  public static final class ShooterConstants {
-    public static final int drumLeftACanId = 57;
-    public static final int drumLeftBCanId = 58;
-    public static final int drumRightACanId = 59;
-    public static final int drumRightBCanId = 60;
-
-    private ShooterConstants() {}
-  }
-
   public static final class FieldConstants {
     public static final AprilTagFieldLayout aprilTagLayout =
         AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
@@ -265,39 +221,34 @@ public final class Constants { // TODO: Make zones applicable for drum
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
   public static final boolean disableFlipping = false;
 
-  public static final class IntakeConstants{
+  public static final class IntakeConstants {
 
-    public static final int Left_Intake_D = 44 ; 
-    public static final int Right_Intake_D = 45 ; 
+    public static final int Left_Intake_D = 44;
+    public static final int Right_Intake_D = 45;
 
     public static final int Left_Intake_R = 46;
     public static final int Right_Intake_R = 47;
-
-  }
-  public static final class BedConstants{
-
-    public static final int Belt_Bed_Pivot = 48 ;
-    public static final int Belt_Bed_Roller = 49 ;
-
-    public static final int Left_Feeder_Roller = 50 ; 
-    public static final int Right_Feeder_Roller = 51 ; 
-
   }
 
-public static final class Shooter_Constant{
+  public static final class BedConstants {
 
-    public static final int Left_Hood_pivot = 52 ; 
-    public static final int Right_Hood_pivot = 53 ; 
+    public static final int Belt_Bed_Pivot = 48;
+    public static final int Belt_Bed_Roller = 49;
 
-    public static final int Drum_Left_A = 57 ; 
-    public static final int Drum_Left_B = 58 ; 
-    public static final int Drum_Right_A = 59 ; 
-    public static final int Drum_Right_B= 60 ; 
-}
+    public static final int Left_Feeder_Roller = 50;
+    public static final int Right_Feeder_Roller = 51;
+  }
 
-  
+  public static final class Shooter_Constant {
 
+    public static final int Left_Hood_pivot = 52;
+    public static final int Right_Hood_pivot = 53;
 
+    public static final int Drum_Left_A = 57;
+    public static final int Drum_Left_B = 58;
+    public static final int Drum_Right_A = 59;
+    public static final int Drum_Right_B = 60;
+  }
 
   public static enum Mode {
     /** Running on a real robot. */
@@ -309,5 +260,4 @@ public static final class Shooter_Constant{
     /** Replaying from a log file. */
     REPLAY
   }
-
 }

@@ -16,11 +16,9 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Constants.BeltBedConstants;
-import frc.robot.Constants.FeederConstants;
-import frc.robot.Constants.HoodConstants;
+import frc.robot.Constants.BedConstants;
 import frc.robot.Constants.IntakeConstants;
-import frc.robot.Constants.ShooterConstants;
+import frc.robot.Constants.Shooter_Constant;
 import frc.robot.commands.DriveCommands;
 import frc.robot.subsystems.beltbed.BeltBed;
 import frc.robot.subsystems.drive.Drive;
@@ -96,34 +94,31 @@ public class RobotContainer {
         break;
     }
 
-<<<<<<< Updated upstream
     intake =
         new Intake(
-            createMechanismMotorIO(IntakeConstants.leftDeployCanId),
-            createMechanismMotorIO(IntakeConstants.rightDeployCanId),
-            createMechanismMotorIO(IntakeConstants.leftRollerCanId),
-            createMechanismMotorIO(IntakeConstants.rightRollerCanId));
+            createMechanismMotorIO(IntakeConstants.Left_Intake_D),
+            createMechanismMotorIO(IntakeConstants.Right_Intake_D),
+            createMechanismMotorIO(IntakeConstants.Left_Intake_R),
+            createMechanismMotorIO(IntakeConstants.Right_Intake_R));
     beltBed =
         new BeltBed(
-            createMechanismMotorIO(BeltBedConstants.pivotCanId),
-            createMechanismMotorIO(BeltBedConstants.rollerCanId));
+            createMechanismMotorIO(BedConstants.Belt_Bed_Pivot),
+            createMechanismMotorIO(BedConstants.Belt_Bed_Roller));
     feeder =
         new Feeder(
-            createMechanismMotorIO(FeederConstants.leftRollerCanId),
-            createMechanismMotorIO(FeederConstants.rightRollerCanId));
+            createMechanismMotorIO(BedConstants.Left_Feeder_Roller),
+            createMechanismMotorIO(BedConstants.Right_Feeder_Roller));
     hood =
         new Hood(
-            createMechanismMotorIO(HoodConstants.leftPivotCanId),
-            createMechanismMotorIO(HoodConstants.rightPivotCanId));
+            createMechanismMotorIO(Shooter_Constant.Left_Hood_pivot),
+            createMechanismMotorIO(Shooter_Constant.Right_Hood_pivot));
     shooter =
         new Shooter(
-            createMechanismMotorIO(ShooterConstants.drumLeftACanId),
-            createMechanismMotorIO(ShooterConstants.drumLeftBCanId),
-            createMechanismMotorIO(ShooterConstants.drumRightACanId),
-            createMechanismMotorIO(ShooterConstants.drumRightBCanId));
+            createMechanismMotorIO(Shooter_Constant.Drum_Left_A),
+            createMechanismMotorIO(Shooter_Constant.Drum_Left_B),
+            createMechanismMotorIO(Shooter_Constant.Drum_Right_A),
+            createMechanismMotorIO(Shooter_Constant.Drum_Right_B));
 
-=======
->>>>>>> Stashed changes
     RobotState.getInstance()
         .setPoseSupplier(drive::getPose); // TODO: Make these point to real systems
     // RobotState.getInstance().setSpeedSupplier(drive::getChassisSpeeds);
