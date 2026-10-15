@@ -107,7 +107,12 @@ public class DrumCalculator {
 
   /** Recalculates from the current RobotState pose. Call once per loop. */
   public void update() {
-    latest = calculate(RobotState.getInstance().getRobotPose());
+    update(RobotState.getInstance().getRobotPose());
+  }
+
+  /** Uses the drivetrain's blue-origin field pose, including any accepted vision corrections. */
+  public void update(Pose2d robotPose) {
+    latest = calculate(robotPose);
   }
 
   public ShotParameters getLatest() {

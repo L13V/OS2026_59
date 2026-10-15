@@ -29,9 +29,9 @@ rollers immediately. Roller voltage control no longer waits for velocity PID gai
 
 The old intake used one Talon FX pivot; the new intake has two unlinked Spark Max pivots.
 Old position values were mechanism rotations after the 50.8:1 reduction. The new zero is
-established physically at IN for each side, and goals use motor-shaft rotations. Its PID
-output is duty cycle rather than volts. Copying the same numeric gains or targets into the
-active configuration would give a different result.
+established physically at IN for each side, and goals use motor-shaft rotations. PID for
+those two Spark Maxes is flashed on the controllers. Robot code sends position goals and
+does not burn gains at startup.
 
 The old robot also had no equivalent independently moving belt-bed pivot. Its UP/DOWN
 travel and position PID need measurements on this mechanism. The Spark Max feeder,

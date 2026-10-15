@@ -28,6 +28,7 @@ public class IntakeBedCommand extends Command {
   private final DoubleSupplier clock;
   private final Alert failureAlert;
   private Stage stage = Stage.FAILED;
+  private boolean moveBed;
   private double intakeStartTime;
   private double stageStartTime;
 
@@ -56,10 +57,18 @@ public class IntakeBedCommand extends Command {
     failureAlert.set(false);
     Logger.recordOutput("IntakeBed/Failure", "");
     Logger.recordOutput("IntakeBed/RequestedPosition", intakePosition);
-    if (!intake.canMoveTo(intakePosition) || !bed.canMoveTo(bedPosition)) {
-      fail("Configure and reference all three pivot axes and their targets before moving.");
+    if (!intake.canMoveTo(intakePosition)) {
+      fail(
+          "Configure and reference both intake deploy Spark Maxes and their targets before moving.");
       return;
     }
+    if (bed.isPivotConfigured() && !bed.canMoveTo(bedPosition)) {
+      fail("Reference the belt-bed pivot before moving it.");
+      return;
+    }
+    // The bed pivot stays out of this move until its own config and encoder reference exist.
+    moveBed = bed.canMoveTo(bedPosition);
+    Logger.recordOutput("IntakeBed/MovesBed", moveBed);
     if (!intake.setPosition(intakePosition)) {
       fail("Intake rejected its position request.");
       return;
@@ -71,7 +80,7 @@ public class IntakeBedCommand extends Command {
   @Override
   public void execute() {
     if (isFinished()) return;
-    if (!intake.isDeployReady() || !bed.isPivotReady()) {
+    if (!intake.isDeployReady() || (moveBed && !bed.isPivotReady())) {
       fail("A pivot lost its connection or encoder reference.");
       return;
     }
@@ -92,7 +101,9 @@ public class IntakeBedCommand extends Command {
           // Restart the settling delay if either side moves away from its target.
           setStage(Stage.MOVING_INTAKE);
         } else if (now - stageStartTime >= IntakeConstants.bedMoveDelaySeconds) {
-          if (bed.setPosition(bedPosition)) {
+          if (!moveBed) {
+            setStage(Stage.COMPLETE);
+          } else if (bed.setPosition(bedPosition)) {
             setStage(Stage.MOVING_BED);
           } else {
             fail("Belt bed rejected its position request.");

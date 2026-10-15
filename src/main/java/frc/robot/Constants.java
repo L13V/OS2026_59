@@ -190,11 +190,14 @@ public final class Constants { // TODO: Make zones applicable for drum
     public static final int leftRollerCanId = 46;
     public static final int rightRollerCanId = 47;
 
-    // Each mechanically independent Spark Max deploy axis needs its own measured settings.
+    // Arrival check only. PID, inversion, current limit, and soft limits are flashed on each
+    // Spark Max. Position units sent by code are motor-shaft rotations.
+    public static final double deployPositionToleranceRotations = 1.0;
+    public static final double deployVelocityToleranceRpm = 60.0;
     public static final PositionControlConfig leftDeployControl =
-        PositionControlConfig.unconfigured();
+        PositionControlConfig.flashed(deployPositionToleranceRotations, deployVelocityToleranceRpm);
     public static final PositionControlConfig rightDeployControl =
-        PositionControlConfig.unconfigured();
+        PositionControlConfig.flashed(deployPositionToleranceRotations, deployVelocityToleranceRpm);
     // Motor-shaft rotations; establish zero with BOTH intake sides physically IN while disabled.
     public static final double leftInRotations = 0.0;
     public static final double rightInRotations = 0.0;
@@ -265,7 +268,10 @@ public final class Constants { // TODO: Make zones applicable for drum
     private VisionConstants() {}
   }
 
-  /** Position gains use native motor rotations. An unconfigured axis cannot drive. */
+  /**
+   * Arrival window for a Spark Max whose PID, inversion, current limit, and soft limits are
+   * flashed. Travel limits are optional; when set, goals outside them are rejected in code.
+   */
   public record PositionControlConfig(
       double kP,
       double kI,
@@ -282,31 +288,41 @@ public final class Constants { // TODO: Make zones applicable for drum
           0.0, 0.0, 0.0, false, 0, 0.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN);
     }
 
+    /** PID stays on the flashed controller. Tolerances are only the code-side arrival check. */
+    public static PositionControlConfig flashed(
+        double positionToleranceRotations, double velocityToleranceRpm) {
+      return new PositionControlConfig(
+          0.0,
+          0.0,
+          0.0,
+          false,
+          0,
+          0.0,
+          Double.NaN,
+          Double.NaN,
+          positionToleranceRotations,
+          velocityToleranceRpm);
+    }
+
     public boolean isConfigured() {
-      return Double.isFinite(kP)
-          && kP > 0.0
-          && Double.isFinite(kI)
-          && kI >= 0.0
-          && Double.isFinite(kD)
-          && kD >= 0.0
-          && currentLimitAmps > 0
-          && Double.isFinite(maxOutput)
-          && maxOutput > 0.0
-          && maxOutput <= 1.0
-          && Double.isFinite(minRotations)
-          && Double.isFinite(maxRotations)
-          && minRotations < maxRotations
-          && Double.isFinite(positionToleranceRotations)
+      return Double.isFinite(positionToleranceRotations)
           && positionToleranceRotations > 0.0
           && Double.isFinite(velocityToleranceRpm)
-          && velocityToleranceRpm > 0.0;
+          && velocityToleranceRpm > 0.0
+          && hasValidTravelLimits();
     }
 
     public boolean contains(double rotations) {
-      return isConfigured()
-          && Double.isFinite(rotations)
-          && rotations >= minRotations
-          && rotations <= maxRotations;
+      if (!isConfigured() || !Double.isFinite(rotations)) return false;
+      if (!Double.isFinite(minRotations) && !Double.isFinite(maxRotations)) return true;
+      return rotations >= minRotations && rotations <= maxRotations;
+    }
+
+    private boolean hasValidTravelLimits() {
+      boolean minFinite = Double.isFinite(minRotations);
+      boolean maxFinite = Double.isFinite(maxRotations);
+      if (!minFinite && !maxFinite) return true;
+      return minFinite && maxFinite && minRotations < maxRotations;
     }
   }
 

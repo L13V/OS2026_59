@@ -73,6 +73,21 @@ class PositionMotorTest {
   }
 
   @Test
+  void flashedControllerAcceptsGoalsWithoutCodePid() {
+    var io = new FakeMotorIO();
+    var motor = new PositionMotor("Test/Flashed", io, PositionControlConfig.flashed(0.25, 15.0));
+    motor.periodic();
+    assertTrue(motor.setPosition(12.0));
+    motor.periodic();
+    assertEquals(12.0, io.target);
+    assertFalse(motor.atTarget());
+    io.position = 12.0;
+    io.velocity = 0.0;
+    motor.periodic();
+    assertTrue(motor.atTarget());
+  }
+
+  @Test
   void rejectsInvalidTargetsAndUnconfiguredAxes() {
     var io = new FakeMotorIO();
     var motor = new PositionMotor("Test/Bounds", io, CONFIG);

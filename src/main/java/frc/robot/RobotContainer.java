@@ -150,10 +150,11 @@ public class RobotContainer {
             createMechanismMotorIO(ShooterConstants.drumLeftACanId),
             createMechanismMotorIO(ShooterConstants.drumLeftBCanId),
             createMechanismMotorIO(ShooterConstants.drumRightACanId),
-            createMechanismMotorIO(ShooterConstants.drumRightBCanId));
+            createMechanismMotorIO(ShooterConstants.drumRightBCanId),
+            drive::getPose);
 
-    RobotState.getInstance()
-        .setPoseSupplier(drive::getPose); // TODO: Make these point to real systems
+    // Shared state and the shooter both read the drivetrain's live estimated field pose.
+    RobotState.getInstance().setPoseSupplier(drive::getPose);
     // RobotState.getInstance().setSpeedSupplier(drive::getChassisSpeeds);
     // RobotState.getInstance().setModuleStateSupplier(drive::getModuleStates);
     // RobotState.getInstance().setAccelerationSupplier(drive::getAcceleration);

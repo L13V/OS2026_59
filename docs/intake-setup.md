@@ -55,28 +55,30 @@ from flywheel spin-up or the existing intake trigger. Logs are under
 
 ## Configuration still required
 
-All motor settings are in `Constants.java`. Position-controlled pivots remain stopped until
-their configuration and goals are filled in. Rollers use the configured voltage requests
-as soon as the enabled robot has two healthy, configured controllers.
-The Kraken roller current limits have been copied from the previous robot: **30 A supply**
-and **70 A stator** per motor. Active intake voltage settings are directly in
-`IntakeConstants`; other mechanism references remain in the `PreviousRobot` groups.
+Rollers use the configured voltage requests as soon as the enabled robot has two healthy,
+configured controllers. The Kraken roller current limits have been copied from the previous
+robot: **30 A supply** and **70 A stator** per motor. Active intake voltage settings are
+directly in `IntakeConstants`; other mechanism references remain in the `PreviousRobot` groups.
 See [the transfer notes](previous-robot-mechanisms.md).
 
-1. Fill in `IntakeConstants.leftDeployControl` and `rightDeployControl` separately.
-   Each `PositionControlConfig` contains P/I/D, inversion, current limit, maximum
-   duty-cycle output, travel limits in motor rotations, position tolerance in
-   motor rotations, and velocity tolerance in RPM. Use measured settings for each
-   side, since their signs and travel may differ. Spark position PID gains operate
-   on native motor rotations and duty-cycle output.
-2. Configure `BeltBedConstants.pivotControl` for the Spark Max bed pivot (CAN 48).
-3. Set `leftOutRotations`, `rightOutRotations`, and `upRotations` from measurements.
-   Intake IN is defined as zero on each side; bed DOWN is defined as zero.
-4. Check `leftRollerControl` and `rightRollerControl` for the two Krakens. Each
+The two intake deploy Spark Maxes (CAN 44 and CAN 45) keep the PID, inversion, current limit,
+and soft limits you flash in REV Hardware Client. Robot code does not write those settings on
+startup. It sends each side a position goal in motor-shaft rotations, so leave the flashed
+encoder conversion factor at 1. `leftDeployControl` and `rightDeployControl` only hold the
+arrival tolerances (`deployPositionToleranceRotations` and `deployVelocityToleranceRpm`).
+
+1. Flash CAN 44 and CAN 45 separately. They do not follow each other.
+2. Set `leftOutRotations` and `rightOutRotations` from measurements. Intake IN is 0 on each
+   side. Until those OUT values are real numbers, an OUT request is rejected.
+3. Configure `BeltBedConstants.pivotControl` for the Spark Max bed pivot (CAN 48) when that
+   mechanism is ready. Until then, an intake IN or OUT move still runs both deploy Spark
+   Maxes and does not move the bed.
+4. Set `upRotations` from measurement when the bed pivot is configured. Bed DOWN is 0.
+5. Check `leftRollerControl` and `rightRollerControl` for the two Krakens. Each
    `VoltageControlConfig` contains inversion, supply/stator current limits, and the
    maximum requested voltage. Verify each motor's inversion makes both rollers pull
    balls inward. Voltage mode needs no velocity PID gains or RPM targets.
-5. Adjust `rollerIdleVolts`, `rollerIntakeVolts`, `rollerShootingVolts`,
+6. Adjust `rollerIdleVolts`, `rollerIntakeVolts`, `rollerShootingVolts`,
    `rollerReverseVolts`, `rollerRampVoltsPerSecond`, and `rollerRampDownVoltsPerSecond`
    during testing. `rollerRampMaxStepSeconds` caps the limiter's elapsed-time step.
    The 13 V values
