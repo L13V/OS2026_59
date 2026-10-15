@@ -36,10 +36,10 @@ public final class Constants { // TODO: Make zones applicable for drum
     public static final double driveBaseRadius = Math.hypot(trackWidth / 2.0, wheelBase / 2.0);
     public static final Translation2d[] moduleTranslations =
         new Translation2d[] {
-          new Translation2d(trackWidth / 2.0, wheelBase / 2.0),
-          new Translation2d(trackWidth / 2.0, -wheelBase / 2.0),
-          new Translation2d(-trackWidth / 2.0, wheelBase / 2.0),
-          new Translation2d(-trackWidth / 2.0, -wheelBase / 2.0)
+          new Translation2d(wheelBase / 2.0, trackWidth / 2.0),
+          new Translation2d(wheelBase / 2.0, -trackWidth / 2.0),
+          new Translation2d(-wheelBase / 2.0, trackWidth / 2.0),
+          new Translation2d(-wheelBase / 2.0, -trackWidth / 2.0)
         };
 
     // Zeroed rotation values for each module, see setup instructions
@@ -124,6 +124,27 @@ public final class Constants { // TODO: Make zones applicable for drum
             moduleTranslations);
 
     private DriveConstants() {}
+  }
+
+  /** Limelight 4 setup and MegaTag2 measurement filtering. */
+  public static final class VisionConstants {
+    public static final String limelightName = "limelight";
+
+    // Enable after configuring camera mounting pose, field map, and AprilTag pipeline in the UI.
+    public static final boolean poseFusionEnabled = false;
+
+    // Start with the drivetrain gyro. The LL4 internal IMU can be enabled after mounting checks.
+    public static final int imuMode = 0;
+    public static final double connectionTimeoutSeconds = 0.5;
+    public static final double maxMeasurementAgeSeconds = 0.5;
+    public static final double maxFutureTimestampSeconds = 0.05;
+    public static final double maxAngularVelocityRadPerSec = 2.0 * Math.PI;
+    public static final double maxZErrorMeters = 0.75;
+
+    // Starting uncertainty values; tune with logs after installation.
+    public static final double linearStdDevBaseline = 0.1;
+    public static final double minLinearStdDevMeters = 0.1;
+    public static final double angularStdDev = Double.POSITIVE_INFINITY;
   }
 
   public static final class FieldConstants {
@@ -228,6 +249,38 @@ public final class Constants { // TODO: Make zones applicable for drum
 
     public static final int Left_Intake_R = 46;
     public static final int Right_Intake_R = 47;
+
+    // Keep existing teammate callers compatible; each CAN ID is defined only above.
+    public static final int leftDeployCanId = Left_Intake_D;
+    public static final int rightDeployCanId = Right_Intake_D;
+    public static final int leftRollerCanId = Left_Intake_R;
+    public static final int rightRollerCanId = Right_Intake_R;
+
+    // Kraken roller controllers (Talon FX), separate from the Spark Max deploy motors.
+    public static final VelocityControlConfig leftRollerControl =
+        VelocityControlConfig.unconfigured();
+    public static final VelocityControlConfig rightRollerControl =
+        VelocityControlConfig.unconfigured();
+    public static final double rollerIdleRpm = Double.NaN;
+    public static final double rollerIntakeRpm = Double.NaN;
+
+    // Each unlinked side has its own PID, limits, inversion, and current limit.
+    public static final PositionControlConfig leftDeployControl =
+        PositionControlConfig.unconfigured();
+    public static final PositionControlConfig rightDeployControl =
+        PositionControlConfig.unconfigured();
+
+    // Motor-shaft rotations, with zero established manually at the fully IN position.
+    public static final double leftInRotations = 0.0;
+    public static final double rightInRotations = 0.0;
+    public static final double leftOutRotations = Double.NaN;
+    public static final double rightOutRotations = Double.NaN;
+
+    public static final double bedMoveDelaySeconds = 0.2;
+    public static final double deployTimeoutSeconds = 3.0;
+
+    // Time-based intake sweep while shooting; each side retains its own PID and calibration.
+    public static final double shootingCloseDurationSeconds = 3.0;
   }
 
   public static final class BedConstants {
@@ -237,6 +290,101 @@ public final class Constants { // TODO: Make zones applicable for drum
 
     public static final int Left_Feeder_Roller = 50;
     public static final int Right_Feeder_Roller = 51;
+
+    public static final PositionControlConfig pivotControl = PositionControlConfig.unconfigured();
+    // Motor-shaft rotations, with zero established manually at the DOWN position.
+    public static final double downRotations = 0.0;
+    public static final double upRotations = Double.NaN;
+    public static final double pivotTimeoutSeconds = 3.0;
+  }
+
+  /** Position gains use native motor rotations. An unconfigured axis cannot drive. */
+  public record PositionControlConfig(
+      double kP,
+      double kI,
+      double kD,
+      boolean inverted,
+      int currentLimitAmps,
+      double maxOutput,
+      double minRotations,
+      double maxRotations,
+      double positionToleranceRotations,
+      double velocityToleranceRpm) {
+    public static PositionControlConfig unconfigured() {
+      return new PositionControlConfig(
+          0.0, 0.0, 0.0, false, 0, 0.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN);
+    }
+
+    public boolean isConfigured() {
+      return Double.isFinite(kP)
+          && kP > 0.0
+          && Double.isFinite(kI)
+          && kI >= 0.0
+          && Double.isFinite(kD)
+          && kD >= 0.0
+          && currentLimitAmps > 0
+          && Double.isFinite(maxOutput)
+          && maxOutput > 0.0
+          && maxOutput <= 1.0
+          && Double.isFinite(minRotations)
+          && Double.isFinite(maxRotations)
+          && minRotations < maxRotations
+          && Double.isFinite(positionToleranceRotations)
+          && positionToleranceRotations > 0.0
+          && Double.isFinite(velocityToleranceRpm)
+          && velocityToleranceRpm > 0.0;
+    }
+
+    public boolean contains(double rotations) {
+      return isConfigured()
+          && Double.isFinite(rotations)
+          && rotations >= minRotations
+          && rotations <= maxRotations;
+    }
+  }
+
+  /**
+   * Talon FX velocity gains use volts and motor rotations per second; goals are supplied in RPM.
+   */
+  public record VelocityControlConfig(
+      double kP,
+      double kI,
+      double kD,
+      double kS,
+      double kV,
+      double kA,
+      boolean inverted,
+      double supplyCurrentLimitAmps,
+      double statorCurrentLimitAmps,
+      double maxRpm) {
+    public static VelocityControlConfig unconfigured() {
+      return new VelocityControlConfig(0, 0, 0, 0, 0, 0, false, 0, 0, Double.NaN);
+    }
+
+    public boolean isConfigured() {
+      return Double.isFinite(kP)
+          && kP > 0.0
+          && Double.isFinite(kI)
+          && kI >= 0.0
+          && Double.isFinite(kD)
+          && kD >= 0.0
+          && Double.isFinite(kS)
+          && kS >= 0.0
+          && Double.isFinite(kV)
+          && kV >= 0.0
+          && Double.isFinite(kA)
+          && kA >= 0.0
+          && Double.isFinite(supplyCurrentLimitAmps)
+          && supplyCurrentLimitAmps > 0.0
+          && Double.isFinite(statorCurrentLimitAmps)
+          && statorCurrentLimitAmps > 0.0
+          && Double.isFinite(maxRpm)
+          && maxRpm > 0.0;
+    }
+
+    public boolean contains(double rpm) {
+      return isConfigured() && Double.isFinite(rpm) && Math.abs(rpm) <= maxRpm;
+    }
   }
 
   public static final class Shooter_Constant {
@@ -248,6 +396,29 @@ public final class Constants { // TODO: Make zones applicable for drum
     public static final int Drum_Left_B = 58;
     public static final int Drum_Right_A = 59;
     public static final int Drum_Right_B = 60;
+  }
+
+  // Compatibility names used by existing subsystem code. Edit IDs in the groups above.
+  public static final class BeltBedConstants {
+    public static final int pivotCanId = BedConstants.Belt_Bed_Pivot;
+    public static final int rollerCanId = BedConstants.Belt_Bed_Roller;
+  }
+
+  public static final class FeederConstants {
+    public static final int leftRollerCanId = BedConstants.Left_Feeder_Roller;
+    public static final int rightRollerCanId = BedConstants.Right_Feeder_Roller;
+  }
+
+  public static final class HoodConstants {
+    public static final int leftPivotCanId = Shooter_Constant.Left_Hood_pivot;
+    public static final int rightPivotCanId = Shooter_Constant.Right_Hood_pivot;
+  }
+
+  public static final class ShooterConstants {
+    public static final int drumLeftACanId = Shooter_Constant.Drum_Left_A;
+    public static final int drumLeftBCanId = Shooter_Constant.Drum_Left_B;
+    public static final int drumRightACanId = Shooter_Constant.Drum_Right_A;
+    public static final int drumRightBCanId = Shooter_Constant.Drum_Right_B;
   }
 
   public static enum Mode {

@@ -11,9 +11,21 @@ public interface MotorIO {
     public double velocityRpm = 0.0;
     public double appliedVolts = 0.0;
     public double currentAmps = 0.0;
+    public boolean positionControlConfigured = false;
+    public boolean positionReferenced = false;
+    public boolean velocityControlConfigured = false;
   }
 
   default void updateInputs(MotorIOInputs inputs) {}
 
   default void stop() {}
+
+  default void setPositionRotations(double rotations) {}
+
+  default void setVelocityRpm(double rpm) {}
+
+  /** Sets a relative encoder reference only after the mechanism is physically positioned. */
+  default boolean setPositionReference(double rotations) {
+    return false;
+  }
 }
