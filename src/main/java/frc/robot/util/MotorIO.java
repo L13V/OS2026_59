@@ -14,6 +14,7 @@ public interface MotorIO {
     public boolean positionControlConfigured = false;
     public boolean positionReferenced = false;
     public boolean velocityControlConfigured = false;
+    public boolean voltageControlConfigured = false;
   }
 
   default void updateInputs(MotorIOInputs inputs) {}
@@ -23,6 +24,8 @@ public interface MotorIO {
   default void setPositionRotations(double rotations) {}
 
   default void setVelocityRpm(double rpm) {}
+
+  default void setVoltage(double volts) {}
 
   /** Sets a relative encoder reference only after the mechanism is physically positioned. */
   default boolean setPositionReference(double rotations) {

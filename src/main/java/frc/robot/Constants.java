@@ -145,6 +145,16 @@ public final class Constants { // TODO: Make zones applicable for drum
     public static final double upRotations = Double.NaN;
     public static final double pivotTimeoutSeconds = 3.0;
 
+    /** Old indexer settings; mapping to the new bed roller still needs confirmation. */
+    public static final class PreviousRobot {
+      public static final double shootingVolts = 6.0;
+      public static final double reverseVolts = -13.0;
+      public static final double supplyCurrentLimitAmps = 60.0;
+      public static final double statorCurrentLimitAmps = 100.0;
+
+      private PreviousRobot() {}
+    }
+
     private BeltBedConstants() {}
   }
 
@@ -152,6 +162,15 @@ public final class Constants { // TODO: Make zones applicable for drum
   public static final class FeederConstants {
     public static final int leftRollerCanId = 50;
     public static final int rightRollerCanId = 51;
+
+    /** Old tower settings; its Talon FX current limits are not Spark Max current settings. */
+    public static final class PreviousRobot {
+      public static final double shootingVolts = 13.0;
+      public static final double supplyCurrentLimitAmps = 35.0;
+      public static final double statorCurrentLimitAmps = 70.0;
+
+      private PreviousRobot() {}
+    }
 
     private FeederConstants() {}
   }
@@ -185,13 +204,23 @@ public final class Constants { // TODO: Make zones applicable for drum
     public static final double deployTimeoutSeconds = 3.0;
     public static final double shootingCloseDurationSeconds = 3.0;
 
-    // The two Kraken rollers use Talon FX velocity control. Configure before enabling outputs.
-    public static final VelocityControlConfig leftRollerControl =
-        VelocityControlConfig.unconfigured();
-    public static final VelocityControlConfig rightRollerControl =
-        VelocityControlConfig.unconfigured();
-    public static final double rollerIdleRpm = Double.NaN;
-    public static final double rollerIntakeRpm = Double.NaN;
+    // Current limits come from the old robot's Kraken intake roller configuration.
+    public static final double rollerSupplyCurrentLimitAmps = 30.0;
+    public static final double rollerStatorCurrentLimitAmps = 70.0;
+    // Voltage calls from the old robot, with the requested enabled idle at 6 V.
+    public static final double rollerIdleVolts = 6.0;
+    public static final double rollerIntakeVolts = 13.0;
+    public static final double rollerShootingVolts = 6.0;
+    public static final double rollerReverseVolts = -13.0;
+    public static final double rollerRampVoltsPerSecond = 10.0;
+    public static final double rollerRampDownVoltsPerSecond = 100_000_000.0;
+    public static final double rollerRampMaxStepSeconds = 0.1;
+    public static final VoltageControlConfig leftRollerControl =
+        new VoltageControlConfig(
+            false, rollerSupplyCurrentLimitAmps, rollerStatorCurrentLimitAmps, 13.0);
+    public static final VoltageControlConfig rightRollerControl =
+        new VoltageControlConfig(
+            false, rollerSupplyCurrentLimitAmps, rollerStatorCurrentLimitAmps, 13.0);
 
     private IntakeConstants() {}
   }
@@ -202,6 +231,18 @@ public final class Constants { // TODO: Make zones applicable for drum
     public static final int drumLeftBCanId = 58;
     public static final int drumRightACanId = 59;
     public static final int drumRightBCanId = 60;
+
+    /** Old flywheel speed requests and voltage limits; the new drums need separate tuning. */
+    public static final class PreviousRobot {
+      public static final double peakForwardVolts = 10.0;
+      public static final double peakReverseVolts = 4.0;
+      public static final double conserveRpm = 30.0 * 60.0;
+      public static final double systemCheckRpm = 20.0 * 60.0;
+      public static final double minimumShotRpm = 30.0 * 60.0;
+      public static final double maximumShotRpm = 80.0 * 60.0;
+
+      private PreviousRobot() {}
+    }
 
     private ShooterConstants() {}
   }
@@ -269,6 +310,26 @@ public final class Constants { // TODO: Make zones applicable for drum
     }
   }
 
+  /** Open-loop Talon FX voltage output, with independent motor inversion and current protection. */
+  public record VoltageControlConfig(
+      boolean inverted,
+      double supplyCurrentLimitAmps,
+      double statorCurrentLimitAmps,
+      double maxRequestedVolts) {
+    public boolean isConfigured() {
+      return Double.isFinite(supplyCurrentLimitAmps)
+          && supplyCurrentLimitAmps > 0.0
+          && Double.isFinite(statorCurrentLimitAmps)
+          && statorCurrentLimitAmps > 0.0
+          && Double.isFinite(maxRequestedVolts)
+          && maxRequestedVolts > 0.0;
+    }
+
+    public boolean contains(double volts) {
+      return isConfigured() && Double.isFinite(volts) && Math.abs(volts) <= maxRequestedVolts;
+    }
+  }
+
   /** Talon FX gains use volts and rotations per second; requested roller speeds use RPM. */
   public record VelocityControlConfig(
       double kP,
@@ -282,7 +343,19 @@ public final class Constants { // TODO: Make zones applicable for drum
       double statorCurrentLimitAmps,
       double maxRpm) {
     public static VelocityControlConfig unconfigured() {
-      return new VelocityControlConfig(0, 0, 0, 0, 0, 0, false, 0, 0, Double.NaN);
+      return unconfigured(0.0, 0.0);
+    }
+
+    /** Retains known motor protection settings while velocity gains and RPM remain unmeasured. */
+    public static VelocityControlConfig unconfigured(double supplyAmps, double statorAmps) {
+      return new VelocityControlConfig(0, 0, 0, 0, 0, 0, false, supplyAmps, statorAmps, Double.NaN);
+    }
+
+    public boolean hasCurrentLimits() {
+      return Double.isFinite(supplyCurrentLimitAmps)
+          && supplyCurrentLimitAmps > 0.0
+          && Double.isFinite(statorCurrentLimitAmps)
+          && statorCurrentLimitAmps > 0.0;
     }
 
     public boolean isConfigured() {
@@ -298,10 +371,7 @@ public final class Constants { // TODO: Make zones applicable for drum
           && kV >= 0.0
           && Double.isFinite(kA)
           && kA >= 0.0
-          && Double.isFinite(supplyCurrentLimitAmps)
-          && supplyCurrentLimitAmps > 0.0
-          && Double.isFinite(statorCurrentLimitAmps)
-          && statorCurrentLimitAmps > 0.0
+          && hasCurrentLimits()
           && Double.isFinite(maxRpm)
           && maxRpm > 0.0;
     }

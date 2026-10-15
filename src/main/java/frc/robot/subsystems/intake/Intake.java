@@ -31,8 +31,13 @@ public class Intake extends SubsystemBase {
             rightRollerIO,
             IntakeConstants.leftRollerControl,
             IntakeConstants.rightRollerControl,
-            IntakeConstants.rollerIdleRpm,
-            IntakeConstants.rollerIntakeRpm);
+            IntakeConstants.rollerIdleVolts,
+            IntakeConstants.rollerIntakeVolts,
+            IntakeConstants.rollerShootingVolts,
+            IntakeConstants.rollerReverseVolts,
+            IntakeConstants.rollerRampVoltsPerSecond,
+            IntakeConstants.rollerRampDownVoltsPerSecond,
+            IntakeConstants.rollerRampMaxStepSeconds);
   }
 
   @Override
@@ -139,6 +144,14 @@ public class Intake extends SubsystemBase {
   /** Hold true for intake speed; false returns to the enabled idle speed. */
   public void requestIntakeSpeed(boolean requested) {
     rollers.requestIntakeSpeed(requested);
+  }
+
+  public void setShooting(boolean shooting) {
+    rollers.setShooting(shooting);
+  }
+
+  public void requestReverse(boolean requested) {
+    rollers.requestReverse(requested);
   }
 
   public void stopRollers() {
