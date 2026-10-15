@@ -12,19 +12,16 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Constants.BedConstants;
+import frc.robot.Constants.BeltBedConstants;
+import frc.robot.Constants.FeederConstants;
+import frc.robot.Constants.HoodConstants;
 import frc.robot.Constants.IntakeConstants;
-import frc.robot.Constants.PositionControlConfig;
-import frc.robot.Constants.Shooter_Constant;
-import frc.robot.Constants.VelocityControlConfig;
-import frc.robot.Constants.VisionConstants;
+import frc.robot.Constants.ShooterConstants;
 import frc.robot.commands.DriveCommands;
-import frc.robot.commands.IntakeBedCommand;
 import frc.robot.subsystems.beltbed.BeltBed;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
@@ -35,14 +32,9 @@ import frc.robot.subsystems.drive.ModuleIOSpark;
 import frc.robot.subsystems.feeder.Feeder;
 import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.intake.Intake;
-import frc.robot.subsystems.intake.ShootingIntakeCoordinator;
 import frc.robot.subsystems.shooter.Shooter;
-import frc.robot.subsystems.vision.Vision;
-import frc.robot.subsystems.vision.VisionIO;
-import frc.robot.subsystems.vision.VisionIOLimelight;
 import frc.robot.util.MotorIO;
 import frc.robot.util.MotorIOSparkMax;
-import frc.robot.util.MotorIOTalonFX;
 import frc.robot.util.RobotState;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
@@ -55,10 +47,8 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 public class RobotContainer {
   // Subsystems
   private final Drive drive;
-  private final Vision vision;
   private final Intake intake;
   private final BeltBed beltBed;
-  private final ShootingIntakeCoordinator shootingIntakeCoordinator;
   private final Feeder feeder;
   private final Hood hood;
   private final Shooter shooter;
@@ -106,48 +96,30 @@ public class RobotContainer {
         break;
     }
 
-    vision =
-        new Vision(
-            drive::addVisionMeasurement,
-            Constants.currentMode == Constants.Mode.REAL
-                ? new VisionIOLimelight(
-                    VisionConstants.limelightName,
-                    drive::getRotation,
-                    drive::getYawVelocityRadPerSec,
-                    drive::isGyroConnected)
-                : new VisionIO() {});
-
     intake =
         new Intake(
-            createPositionMotorIO(IntakeConstants.Left_Intake_D, IntakeConstants.leftDeployControl),
-            createPositionMotorIO(
-                IntakeConstants.Right_Intake_D, IntakeConstants.rightDeployControl),
-            createRollerMotorIO(IntakeConstants.Left_Intake_R, IntakeConstants.leftRollerControl),
-            createRollerMotorIO(
-                IntakeConstants.Right_Intake_R, IntakeConstants.rightRollerControl));
+            createMechanismMotorIO(IntakeConstants.leftDeployCanId),
+            createMechanismMotorIO(IntakeConstants.rightDeployCanId),
+            createMechanismMotorIO(IntakeConstants.leftRollerCanId),
+            createMechanismMotorIO(IntakeConstants.rightRollerCanId));
     beltBed =
         new BeltBed(
-            createPositionMotorIO(BedConstants.Belt_Bed_Pivot, BedConstants.pivotControl),
-            createMechanismMotorIO(BedConstants.Belt_Bed_Roller));
-    shootingIntakeCoordinator =
-        new ShootingIntakeCoordinator(
-            intake,
-            beltBed,
-            () -> RobotState.getInstance().getGlobalState() == RobotState.GlobalStates.SHOOTING);
+            createMechanismMotorIO(BeltBedConstants.pivotCanId),
+            createMechanismMotorIO(BeltBedConstants.rollerCanId));
     feeder =
         new Feeder(
-            createMechanismMotorIO(BedConstants.Left_Feeder_Roller),
-            createMechanismMotorIO(BedConstants.Right_Feeder_Roller));
+            createMechanismMotorIO(FeederConstants.leftRollerCanId),
+            createMechanismMotorIO(FeederConstants.rightRollerCanId));
     hood =
         new Hood(
-            createMechanismMotorIO(Shooter_Constant.Left_Hood_pivot),
-            createMechanismMotorIO(Shooter_Constant.Right_Hood_pivot));
+            createMechanismMotorIO(HoodConstants.leftPivotCanId),
+            createMechanismMotorIO(HoodConstants.rightPivotCanId));
     shooter =
         new Shooter(
-            createMechanismMotorIO(Shooter_Constant.Drum_Left_A),
-            createMechanismMotorIO(Shooter_Constant.Drum_Left_B),
-            createMechanismMotorIO(Shooter_Constant.Drum_Right_A),
-            createMechanismMotorIO(Shooter_Constant.Drum_Right_B));
+            createMechanismMotorIO(ShooterConstants.drumLeftACanId),
+            createMechanismMotorIO(ShooterConstants.drumLeftBCanId),
+            createMechanismMotorIO(ShooterConstants.drumRightACanId),
+            createMechanismMotorIO(ShooterConstants.drumRightBCanId));
 
     RobotState.getInstance()
         .setPoseSupplier(drive::getPose); // TODO: Make these point to real systems
@@ -160,18 +132,6 @@ public class RobotContainer {
 
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
-    autoChooser.addOption(
-        "Intake OUT / Bed DOWN", new IntakeBedCommand(intake, beltBed, Intake.Position.OUT));
-    autoChooser.addOption(
-        "Intake IN / Bed UP", new IntakeBedCommand(intake, beltBed, Intake.Position.IN));
-
-    // These reference commands never move a motor. Physically position the disabled pivots first.
-    SmartDashboard.putData(
-        "Mechanisms/Set intake IN reference (disabled)",
-        Commands.runOnce(() -> intake.establishInReference(), intake).ignoringDisable(true));
-    SmartDashboard.putData(
-        "Mechanisms/Set bed DOWN reference (disabled)",
-        Commands.runOnce(() -> beltBed.establishDownReference(), beltBed).ignoringDisable(true));
 
     // Set up SysId routines
     autoChooser.addOption(
@@ -200,12 +160,6 @@ public class RobotContainer {
    * edu.wpi.first.wpilibj2.command.button.JoystickButton}.
    */
   private void configureButtonBindings() {
-    // Goal changes do not interrupt the separate intake/bed pivot sequence.
-    controller
-        .leftTrigger()
-        .onTrue(Commands.runOnce(() -> intake.requestIntakeSpeed(true)).ignoringDisable(true))
-        .onFalse(Commands.runOnce(() -> intake.requestIntakeSpeed(false)).ignoringDisable(true));
-
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(
@@ -239,26 +193,10 @@ public class RobotContainer {
                 .ignoringDisable(true));
   }
 
-  public void updateShootingIntake() {
-    shootingIntakeCoordinator.periodic();
-  }
-
   /** Only real mode creates CAN devices. Mechanism physics simulation is not implemented yet. */
   private static MotorIO createMechanismMotorIO(int canId) {
     return Constants.currentMode == Constants.Mode.REAL
         ? new MotorIOSparkMax(canId)
-        : new MotorIO() {};
-  }
-
-  private static MotorIO createPositionMotorIO(int canId, PositionControlConfig config) {
-    return Constants.currentMode == Constants.Mode.REAL
-        ? new MotorIOSparkMax(canId, config)
-        : new MotorIO() {};
-  }
-
-  private static MotorIO createRollerMotorIO(int canId, VelocityControlConfig config) {
-    return Constants.currentMode == Constants.Mode.REAL
-        ? new MotorIOTalonFX(canId, config)
         : new MotorIO() {};
   }
 
@@ -268,15 +206,6 @@ public class RobotContainer {
    * @return the command to run in autonomous
    */
   public Command getAutonomousCommand() {
-    Command selectedAuto = autoChooser.get();
-    // An explicitly selected pivot calibration routine overrides automatic deployment.
-    if (selectedAuto != null
-        && (selectedAuto.getRequirements().contains(intake)
-            || selectedAuto.getRequirements().contains(beltBed))) {
-      return selectedAuto;
-    }
-    return Commands.parallel(
-        new IntakeBedCommand(intake, beltBed, Intake.Position.OUT),
-        selectedAuto != null ? selectedAuto : Commands.none());
+    return autoChooser.get();
   }
 }
