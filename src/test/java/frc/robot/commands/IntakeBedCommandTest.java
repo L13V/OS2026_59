@@ -94,15 +94,33 @@ class IntakeBedCommandTest {
   }
 
   @Test
-  void rejectsUnreadyMechanismsBeforeAnyMovement() {
+  void rejectsUnreadyIntakeBeforeAnyMovement() {
     var intake = new FakeIntake();
     var bed = new FakeBed();
-    bed.ready = false;
+    intake.ready = false;
     var command = new IntakeBedCommand(intake, bed, Intake.Position.OUT, () -> time);
     command.initialize();
     assertTrue(command.isFinished());
     assertNull(intake.requested);
     assertNull(bed.requested);
+  }
+
+  @Test
+  void unconfiguredBedStillMovesBothIntakeSides() {
+    var intake = new FakeIntake();
+    var bed = new FakeBed();
+    bed.ready = false;
+    var command = new IntakeBedCommand(intake, bed, Intake.Position.OUT, () -> time);
+    command.initialize();
+    assertEquals(Intake.Position.OUT, intake.requested);
+    assertNull(bed.requested);
+    intake.atTarget = true;
+    command.execute();
+    time = IntakeConstants.bedMoveDelaySeconds + 0.1;
+    command.execute();
+    assertTrue(command.isFinished());
+    assertNull(bed.requested);
+    assertFalse(intake.stopped);
   }
 
   @Test

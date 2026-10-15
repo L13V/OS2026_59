@@ -2,28 +2,26 @@ package frc.robot.util;
 
 import static frc.robot.util.SparkUtil.ifOk;
 
-import com.revrobotics.PersistMode;
 import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
-import com.revrobotics.ResetMode;
-import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
-import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-import com.revrobotics.spark.config.SparkMaxConfig;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.Constants.PositionControlConfig;
 import java.util.function.DoubleSupplier;
 
-/** Spark Max IO, with optional independent on-controller position control. */
+/**
+ * Spark Max IO. Position PID, inversion, current limit, and soft limits are flashed on the
+ * controller. This class only reads the encoder and sends a position goal.
+ */
 public class MotorIOSparkMax implements MotorIO {
   private final SparkMax motor;
   private final RelativeEncoder encoder;
   private final Debouncer connectedDebounce = new Debouncer(0.5, Debouncer.DebounceType.kFalling);
   private final PositionControlConfig positionConfig;
-  private boolean positionConfigured = false;
+  private final boolean positionConfigured;
   private boolean positionReferenced = false;
 
   public MotorIOSparkMax(int canId) {
@@ -35,38 +33,7 @@ public class MotorIOSparkMax implements MotorIO {
     motor = new SparkMax(canId, MotorType.kBrushless);
     encoder = motor.getEncoder();
     motor.stopMotor();
-    if (positionConfig.isConfigured()) {
-      var config = new SparkMaxConfig();
-      config
-          .inverted(positionConfig.inverted())
-          .idleMode(IdleMode.kBrake)
-          .smartCurrentLimit(positionConfig.currentLimitAmps())
-          .voltageCompensation(12.0);
-      config.encoder.positionConversionFactor(1.0).velocityConversionFactor(1.0);
-      config
-          .closedLoop
-          .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
-          .positionWrappingEnabled(false)
-          .pid(positionConfig.kP(), positionConfig.kI(), positionConfig.kD())
-          .outputRange(-positionConfig.maxOutput(), positionConfig.maxOutput());
-      config
-          .softLimit
-          .forwardSoftLimit(positionConfig.maxRotations())
-          .forwardSoftLimitEnabled(true)
-          .reverseSoftLimit(positionConfig.minRotations())
-          .reverseSoftLimitEnabled(true);
-      config
-          .signals
-          .primaryEncoderPositionAlwaysOn(true)
-          .primaryEncoderPositionPeriodMs(20)
-          .primaryEncoderVelocityAlwaysOn(true)
-          .primaryEncoderVelocityPeriodMs(20);
-      for (int attempt = 0; attempt < 5 && !positionConfigured; attempt++) {
-        positionConfigured =
-            motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters)
-                == REVLibError.kOk;
-      }
-    }
+    positionConfigured = positionConfig.isConfigured();
   }
 
   @Override
@@ -96,6 +63,7 @@ public class MotorIOSparkMax implements MotorIO {
   @Override
   public void setPositionRotations(double rotations) {
     if (positionConfigured && positionReferenced && positionConfig.contains(rotations)) {
+      // Slot 0 is the PID burned in REV Hardware Client.
       motor.getClosedLoopController().setSetpoint(rotations, ControlType.kPosition);
     } else {
       stop();
