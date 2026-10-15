@@ -28,6 +28,10 @@ public class BeltBed extends SubsystemBase {
     roller.periodic();
   }
 
+  public boolean isPivotConfigured() {
+    return BeltBedConstants.pivotControl.isConfigured();
+  }
+
   public boolean isPivotReady() {
     return pivot.isReady();
   }

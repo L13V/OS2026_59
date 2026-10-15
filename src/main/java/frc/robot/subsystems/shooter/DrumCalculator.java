@@ -26,298 +26,114 @@ import frc.robot.util.RobotState;
  * to it. The driver only controls x/y translation (left stick) while shooting.
  */
 public class DrumCalculator {
-    private static DrumCalculator instance = new DrumCalculator();
-
-    public static DrumCalculator getInstance() {
-        return instance;
-    }
-
-    /**
-     * Represents the calculated parameters for a shot.
-     *
-     * @param hoodAngle
-     *            The angle of the hood in degrees of travel
-     * @param flyWheelVelocity
-     *            The target velocity of the flywheel in rotations per second (RPS).
-     * @param robotHeading
-     *            The field-relative heading the robot should hold, in degrees (-180
-     *            to 180), with the drum facing the target.
-     * @param commandShot
-     *            Is the robot being commanded shoot?
-     */
-    public record ShotParameters(double hoodAngle, double flyWheelVelocity, double flyWheelFeedForward,
-            double robotHeading, boolean commandShot) {
-    }
-
-    private volatile ShotParameters latest = new ShotParameters(0, 0, 0, 0, false);
-    private volatile ShotParameters last = new ShotParameters(0, 0, 0, 0, false);
-
-    private static final Zones zoneUtil = new Zones();
-    private boolean shootingAllowed = true;
-
-    /**
-     * True while the driver is commanding a shot. While true the hood moves to the
-     * calculated angle; while false the hood goes back to hoodMinAngle.
-     */
-    private volatile boolean command_shoot = false;
-
-    private Pose3d targetPose = TargetPoses.hub;
-    private Zone zone = new Zone(0, 0, 0, 0, "Initialize", zoneType.nothing);
-
-    private double headingError = 0.0;
-
-    /*
-     * Constants
-     */
-    private static final double shotCeiling = 2.8; // m
-    private static final double rpsMin = 40;
-    private static final double rpsMax = 100;
-    private static final double rpsBump = 0;
-    private static final double rpsMult = 1.2;
-
-    // Angles from horizontal (Radians)
-    public static final double hoodMinAngle = Math.toRadians(79);
-    public static final double hoodRange = Math.toRadians(37);
-    private static final double hoodMaxAngle = hoodMinAngle - hoodRange;
-
-    private static final double g = 9.81; // m/s^2
-    private static final double ballMass = 0.227; // kg
-    private static final double airDensity = 1.225; // kg/m^3
-    private static final double dragCoeff = 0.47; // dimensionless
-
-    private static final double ballDiameter = 0.15; // m
-    private static final double ballArea = Math.PI * Math.pow(ballDiameter / 2, 2); // m^2
-    private static final double ballCompression = 0.02; // m
-
-    private static final double flyWheelDiam = 0.154; // m
-    private static final double flyWheelCircum = flyWheelDiam * Math.PI; // m
-
-    private static final double flyWheelRatio = (22.0 / 44.0); // relative to the motor
-
-    private static final double maxChassisVelocity = 2.0;
-    private static double tFlight = 0;
-
-    /** The drum is on the back of the robot, so the back faces the target. */
-    private static final Rotation2d drumFacing = Rotation2d.kPi;
-
-    /*
-     * Shot command
-     */
-
-    public void setCommandShoot(boolean shoot) {
-        command_shoot = shoot;
-    }
-
-    public boolean getCommandShoot() {
-        return command_shoot;
-    }
-
-    /*
-     * Drum
-     */
-
-    public double getDrumDistanceToTarget(Pose3d drumPose, Pose3d targetPose) {
-        var translationToTarget = targetPose.getTranslation().minus(drumPose.getTranslation());
-        return translationToTarget.getNorm();
-    }
-
-    /** @return Field-relative heading the robot should hold, for the drive command. */
-    public Rotation2d getTargetHeading() {
-        return Rotation2d.fromDegrees(latest.robotHeading);
-    }
-
-
-    public double gettFlight() {
-        return tFlight;
-    }
-
-    public double getClosestXThreshold(Double xPos) {
-        double ourAllianceHoodLower = AllianceFlipUtil.applyX(FieldConstants.ourAllianceHoodLower);
-        double opposingAllianceHoodLower = FieldConstants.fieldLength - ourAllianceHoodLower;
-
-        if (AllianceFlipUtil.applyX(xPos) < FieldConstants.fieldLength / 2) {
-            return ourAllianceHoodLower;
-        } else {
-            return opposingAllianceHoodLower;
-        }
-
-    }
-
-    public double getDistancetoClosestXThreshhold(Pose3d robotPose) {
-        double robotX = robotPose.getX();
-        return Math.abs(robotX - getClosestXThreshold(robotX));
-    }
-
-    public void update() {
-
-        RobotState robotState = RobotState.getInstance();
-        ChassisSpeeds fieldSpeeds = robotState.getFieldSpeeds();
-        // Robot heading comes from the drive pose (gyro + camera), not a turret encoder.
-        Rotation2d robotHeadingFeedback = robotState.getRotation();
-
-        // Drive/camera pose is 2D (robot on the floor); lift it to 3D, then move to the drum.
-        Pose3d robotPose = new Pose3d(robotState.getRobotPose()).transformBy(Offsets.drumOffset);
-
-        // Zones are flat rectangles, so they take the 2D footprint of the 3D pose.
-        Zone newZone = zoneUtil.getZoneFromPose(AllianceFlipUtil.apply(robotPose).toPose2d());
-
-        // Only x/y translation is compensated. The robot's rotation is held on target by
-        // the drive command, so there is no rotation-rate / swing compensation.
-        Translation2d fieldVelocity = new Translation2d(fieldSpeeds.vxMetersPerSecond, fieldSpeeds.vyMetersPerSecond);
-
-        if (fieldVelocity.getNorm() > maxChassisVelocity) {
-            fieldVelocity = fieldVelocity.times(maxChassisVelocity / fieldVelocity.getNorm());
-        }
-
-        if (newZone != null) {
-            zone = newZone;
-        }
-
-        switch (zone != null ? zone.type() : zoneType.nothing) {
-            case passingfarleft :
-                shootingAllowed = true;
-                targetPose = TargetPoses.leftFarPass;
-                break;
-            case passingfarright :
-                shootingAllowed = true;
-                targetPose = TargetPoses.rightFarPass;
-                break;
-            case passingcloseleft :
-                shootingAllowed = true;
-                targetPose = TargetPoses.leftClosePass;
-                break;
-            case passingcloseright :
-                shootingAllowed = true;
-                targetPose = TargetPoses.rightClosePass;
-                break;
-            case scoring :
-                shootingAllowed = HubShiftUtil.getShiftedShiftInfo().active();
-                // shootingAllowed = true;
-                targetPose = TargetPoses.hub;
-                break;
-            case hoodUnsafe :
-                shootingAllowed = false;
-                break;
-            case blockShooting :
-                shootingAllowed = true;
-                break;
-            case nothing :
-                break;
-            default :
-                break;
-        }
-
-        targetPose = AllianceFlipUtil.apply(targetPose);
-
-        double drumStaticToTarget = getDrumDistanceToTarget(robotPose, targetPose);
-
-        double vertExit = (Math.sin(last.hoodAngle) * ((ballDiameter + flyWheelDiam - ballCompression) / 2));
-        double latExit = (Math.cos(last.hoodAngle) * ((ballDiameter + flyWheelDiam - ballCompression) / 2));
-
-        double shotHeight = (DriveConstants.wheelRadiusMeters + 0.3874065 + vertExit);
-        double trajectoryCeiling = (shotCeiling - shotHeight);
-        double vertFinal = (targetPose.getZ() - shotHeight);
-        double latStatic = Math.max((drumStaticToTarget + latExit - 0.2714625), 1);
-
-        // --- Target-Relative Frame Transformation ---
-        Rotation2d fieldAngleToTarget = new Rotation2d(targetPose.getX() - robotPose.getX(),
-                targetPose.getY() - robotPose.getY());
-
-        // 1. Rotate the robot's absolute velocity into the target's frame of reference.
-        // X becomes velocity TOWARDS the target. Y becomes velocity PERPENDICULAR to
-        // the target.
-        Translation2d robotVelocityTargetFrame = fieldVelocity.rotateBy(fieldAngleToTarget.unaryMinus());
-
-        double robotVelocityTowards = robotVelocityTargetFrame.getX();
-        double robotVelocityPerpendicular = robotVelocityTargetFrame.getY();
-
-        // 1. Vertical velocity to reach the exact ceiling
-        double verticalVelocity = Math.sqrt(2 * g * trajectoryCeiling);
-
-        // 2. Time to reach the ceiling (apex)
-        double timeToApex = verticalVelocity / g;
-
-        // 3. Time to fall from the ceiling down to the target height
-        double timeToTarget = Math.sqrt((2 * (trajectoryCeiling - vertFinal)) / g);
-
-        // 4. Total flight time
-        double totalFlightTime = Math.max(timeToApex + timeToTarget, 1);
-        tFlight = totalFlightTime;
-
-        double velocityTowardsCombo = (latStatic / totalFlightTime) - robotVelocityTowards;
-
-        Translation2d horizontalVelocityCombo = new Translation2d(velocityTowardsCombo, 0 - robotVelocityPerpendicular);
-
-        double hoodAngle = Math.atan2(verticalVelocity, velocityTowardsCombo);
-
-        Translation2d velocityVectorField = horizontalVelocityCombo.rotateBy(fieldAngleToTarget);
-
-        // FIXED: Properly convert last.hoodAngle (vertical degrees) back to horizontal
-        // radians before smoothing/sanitizing
-        double lastHoodAngleRad = hoodMinAngle - Math.toRadians(last.hoodAngle);
-        hoodAngle = DataProcessing.rawToSmooth(8, lastHoodAngleRad, hoodAngle);
-
-        double distanceToThreshold = getDistancetoClosestXThreshhold(robotPose);
-
-        hoodAngle = DataProcessing.sanitize(lastHoodAngleRad, hoodMaxAngle, hoodMinAngle, hoodAngle);
-
-        double velocityInitial = velocityTowardsCombo / Math.cos(hoodAngle);
-
-        double airEst = (airDensity * ballArea * dragCoeff * velocityInitial * 0.5);
-        double velocityTarget = velocityInitial
-                * (1 + ((airEst * latStatic / (3 * ballMass * velocityInitial * Math.cos(hoodAngle)))));
-
-        if (velocityInitial > velocityTarget) {
-            velocityTarget = velocityInitial;
-        }
-
-        // No back wheel on this drum: the ball rolls against the stationary hood, so it
-        // leaves at about half the drum surface speed.
-        int sampleMode = 1;
-        
-        if (!command_shoot) {
-          sampleMode = 100;
-        }
-
-        double flyWheelVelocity = DataProcessing.rawToSmooth(sampleMode, last.flyWheelVelocity, ((velocityTarget / (flyWheelCircum * flyWheelRatio)) * rpsMult) + rpsBump);
-        
-
-        //if (distanceToThreshold < 0.7) { // TODO: CHECK
-         //   flyWheelVelocity = 60;
-        //} ;
-
-        flyWheelVelocity = DataProcessing.sanitize(last.flyWheelVelocity, rpsMin, rpsMax, flyWheelVelocity);
-
-        // Turret: velocityVectorField angle minus robot rotation (turret-relative).
-        // Robot heading: stays field-relative, turned so the drum faces along the shot.
-        Rotation2d robotHeadingTarget = velocityVectorField.getAngle().plus(drumFacing);
-        double robotHeading = robotHeadingTarget.getDegrees();
-
-        headingError = robotHeadingTarget.minus(robotHeadingFeedback).getDegrees();
-
-        // Not commanding a shot: hood goes back to hoodMinAngle (retracted).
-        if (!command_shoot) {
-            hoodAngle = hoodMinAngle;
-        }
-
-        latest = new ShotParameters(Math.toDegrees(hoodMinAngle) - Math.toDegrees(hoodAngle),
-                // to 37)
-                flyWheelVelocity, 0.0, robotHeading, shootingAllowed);
-
-        last = latest;
-
-    }
-
-    public ShotParameters getLatest() {
-        return latest;
-    }
-
-    public void publishShotParameters() {
-        var params = getLatest();
-        Logger.recordOutput("DrumCalculator/ShotParameters", params);
-        Logger.recordOutput("DrumCalculator/TargetPose", targetPose);
-        Logger.recordOutput("DrumCalculator/CommandShoot", command_shoot);
-        Logger.recordOutput("DrumCalculator/HeadingErrorDeg", headingError);
-        Logger.recordOutput("DrumCalculator/tFlight", tFlight);
-    }
+  private static final DrumCalculator instance = new DrumCalculator();
+
+  public static DrumCalculator getInstance() {
+    return instance;
+  }
+
+  /**
+   * Represents the calculated parameters for a shot.
+   *
+   * @param isValid Whether the distance is inside the tuned range of the speed table.
+   * @param distanceMeters Distance from the drum to the target center.
+   * @param targetHeading Field-relative heading the robot should turn to (back facing target).
+   * @param headingError Target heading minus current heading, wrapped to [-180, 180] degrees.
+   * @param drumVelocityRps Target drum velocity in rotations per second.
+   * @param hoodUp Whether the hood is safe to raise (false inside trench zones).
+   * @param shootingAllowed Valid shot, hood up, and heading within tolerance.
+   */
+  public record ShotParameters(
+      boolean isValid,
+      double distanceMeters,
+      Rotation2d targetHeading,
+      Rotation2d headingError,
+      double drumVelocityRps,
+      boolean hoodUp,
+      boolean shootingAllowed) {}
+
+  /*
+   * Constants
+   */
+  /** Distance from robot center to the drum exit, toward the back of the robot. TODO: measure. */
+  private static final double drumOffsetMeters = 0.0;
+
+  /** How close the heading must be before shooting is allowed. */
+  private static final double headingToleranceDegrees = 3.0;
+
+  /** Speed used when outside the table range or hood is down. */
+  private static final double idleRps = 0.0;
+
+  /**
+   * Distance (m) -> drum speed (RPS). TODO: replace placeholders with measured values from the
+   * robot. Add a row for each distance you test.
+   */
+  private static final InterpolatingDoubleTreeMap drumRpsTable = new InterpolatingDoubleTreeMap();
+
+  static {
+    drumRpsTable.put(1.5, 40.0);
+    drumRpsTable.put(2.5, 50.0);
+    drumRpsTable.put(3.5, 60.0);
+    drumRpsTable.put(4.5, 70.0);
+    drumRpsTable.put(5.5, 80.0);
+  }
+
+  private static final double minDistance = 1.5;
+  private static final double maxDistance = 5.5;
+
+  private final Zones zoneUtil = new Zones();
+
+  private volatile ShotParameters latest =
+      new ShotParameters(false, 0.0, new Rotation2d(), new Rotation2d(), idleRps, false, false);
+
+  /** Computes shot parameters for the given field pose. Pure function of the pose and alliance. */
+  public ShotParameters calculate(Pose2d robotPose) {
+    Translation2d target = AllianceFlipUtil.apply(FieldConstants.hubCenter);
+    Translation2d toTarget = target.minus(robotPose.getTranslation());
+
+    // Back of the robot faces the target, so the robot heading is the target direction + 180.
+    Rotation2d targetHeading = toTarget.getAngle().plus(Rotation2d.kPi);
+    Rotation2d headingError = targetHeading.minus(robotPose.getRotation());
+
+    // When aimed, the drum sits drumOffsetMeters closer to the target than robot center.
+    double distance = Math.max(toTarget.getNorm() - drumOffsetMeters, 0.0);
+
+    // Zones are defined in blue-origin coordinates.
+    Zone zone = zoneUtil.getZoneFromPose(AllianceFlipUtil.apply(robotPose));
+    boolean hoodUp = zone == null || zone.type() != zoneType.hoodUnsafe;
+
+    boolean isValid = distance >= minDistance && distance <= maxDistance;
+    double drumVelocityRps = isValid && hoodUp ? drumRpsTable.get(distance) : idleRps;
+
+    boolean headingReady = Math.abs(headingError.getDegrees()) <= headingToleranceDegrees;
+    boolean shootingAllowed = isValid && hoodUp && headingReady;
+
+    return new ShotParameters(
+        isValid, distance, targetHeading, headingError, drumVelocityRps, hoodUp, shootingAllowed);
+  }
+
+  /** Recalculates from the current RobotState pose. Call once per loop. */
+  public void update() {
+    update(RobotState.getInstance().getRobotPose());
+  }
+
+  /** Uses the drivetrain's blue-origin field pose, including any accepted vision corrections. */
+  public void update(Pose2d robotPose) {
+    latest = calculate(robotPose);
+  }
+
+  public ShotParameters getLatest() {
+    return latest;
+  }
+
+  public void publishShotParameters() {
+    var params = getLatest();
+    Logger.recordOutput("DrumCalculator/IsValid", params.isValid());
+    Logger.recordOutput("DrumCalculator/DistanceMeters", params.distanceMeters());
+    Logger.recordOutput("DrumCalculator/TargetHeading", params.targetHeading());
+    Logger.recordOutput("DrumCalculator/HeadingErrorDeg", params.headingError().getDegrees());
+    Logger.recordOutput("DrumCalculator/DrumVelocityRps", params.drumVelocityRps());
+    Logger.recordOutput("DrumCalculator/HoodUp", params.hoodUp());
+    Logger.recordOutput("DrumCalculator/ShootingAllowed", params.shootingAllowed());
+  }
 }
