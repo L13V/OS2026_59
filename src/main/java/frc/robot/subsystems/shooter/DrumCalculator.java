@@ -1,21 +1,17 @@
 package frc.robot.subsystems.shooter;
 
-import org.littletonrobotics.junction.Logger;
-
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import frc.robot.Constants.FieldConstants;
-import frc.robot.subsystems.shooter.DrumCalculator.ShotParameters;
 import frc.robot.util.AllianceFlipUtil;
 import frc.robot.util.RobotState;
 import frc.robot.util.Zones;
 import frc.robot.util.Zones.Zone;
+import frc.robot.util.Zones.zoneType;
+import org.littletonrobotics.junction.Logger;
 
-<<<<<<< Updated upstream
-public class DrumCalculator {}
-=======
 /**
  * Calculates drum speed and robot heading for a stationary shot at the hub.
  *
@@ -106,13 +102,7 @@ public class DrumCalculator {
     boolean shootingAllowed = isValid && hoodUp && headingReady;
 
     return new ShotParameters(
-        isValid,
-        distance,
-        targetHeading,
-        headingError,
-        drumVelocityRps,
-        hoodUp,
-        shootingAllowed);
+        isValid, distance, targetHeading, headingError, drumVelocityRps, hoodUp, shootingAllowed);
   }
 
   /** Recalculates from the current RobotState pose. Call once per loop. */
@@ -135,4 +125,3 @@ public class DrumCalculator {
     Logger.recordOutput("DrumCalculator/ShootingAllowed", params.shootingAllowed());
   }
 }
->>>>>>> Stashed changes
