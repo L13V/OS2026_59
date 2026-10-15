@@ -23,8 +23,8 @@ import frc.robot.Constants.HoodConstants;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.PositionControlConfig;
 import frc.robot.Constants.ShooterConstants;
+import frc.robot.Constants.VelocityControlConfig;
 import frc.robot.Constants.VisionConstants;
-import frc.robot.Constants.VoltageControlConfig;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.IntakeBedCommand;
 import frc.robot.subsystems.beltbed.BeltBed;
@@ -208,10 +208,6 @@ public class RobotContainer {
         .leftTrigger()
         .onTrue(Commands.runOnce(() -> intake.requestIntakeSpeed(true)).ignoringDisable(true))
         .onFalse(Commands.runOnce(() -> intake.requestIntakeSpeed(false)).ignoringDisable(true));
-    controller
-        .rightTrigger()
-        .onTrue(Commands.runOnce(() -> intake.requestReverse(true)).ignoringDisable(true))
-        .onFalse(Commands.runOnce(() -> intake.requestReverse(false)).ignoringDisable(true));
 
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
@@ -247,8 +243,6 @@ public class RobotContainer {
   }
 
   public void updateShootingIntake() {
-    intake.setShooting(
-        RobotState.getInstance().getGlobalState() == RobotState.GlobalStates.SHOOTING);
     shootingIntakeCoordinator.periodic();
   }
 
@@ -265,7 +259,7 @@ public class RobotContainer {
         : new MotorIO() {};
   }
 
-  private static MotorIO createRollerMotorIO(int canId, VoltageControlConfig config) {
+  private static MotorIO createRollerMotorIO(int canId, VelocityControlConfig config) {
     return Constants.currentMode == Constants.Mode.REAL
         ? new MotorIOTalonFX(canId, config)
         : new MotorIO() {};
