@@ -319,6 +319,10 @@ public final class Constants { // TODO: Make zones applicable for drum
 
     public static final Double ourAllianceHoodLower = 4.645;
 
+    /** Center of our (blue-origin) hub. TODO: verify against the 2026 field drawings. */
+    public static final Translation2d hubCenter =
+        new Translation2d(Units.inchesToMeters(182.11), fieldWidth / 2.0);
+
     public static final Zone ourLeftTrench =
         new Zone(
             4.228694,
