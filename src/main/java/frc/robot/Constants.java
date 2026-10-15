@@ -11,7 +11,11 @@ import com.pathplanner.lib.config.ModuleConfig;
 import com.pathplanner.lib.config.RobotConfig;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
@@ -319,10 +323,6 @@ public final class Constants { // TODO: Make zones applicable for drum
 
     public static final Double ourAllianceHoodLower = 4.645;
 
-    /** Center of our (blue-origin) hub. TODO: verify against the 2026 field drawings. */
-    public static final Translation2d hubCenter =
-        new Translation2d(Units.inchesToMeters(182.11), fieldWidth / 2.0);
-
     public static final Zone ourLeftTrench =
         new Zone(
             4.228694,
@@ -409,6 +409,28 @@ public final class Constants { // TODO: Make zones applicable for drum
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
   public static final boolean disableFlipping = false;
+
+  /** Shot targets (blue origin), same as the turret robot. */
+  public static final class TargetPoses {
+    public static Pose3d hub = new Pose3d(4.645, 4.02, 1.82, new Rotation3d());
+    public static Pose3d leftFarPass = new Pose3d(1, 4.02 + 1.5, 0.50, new Rotation3d());
+    public static Pose3d rightFarPass = new Pose3d(1, 4.02 - 1.5, 0.50, new Rotation3d());
+    public static Pose3d leftClosePass = new Pose3d(1, 4.02 + 1.5, 0.50, new Rotation3d());
+    public static Pose3d rightClosePass = new Pose3d(1, 4.02 - 1.5, 0.50, new Rotation3d());
+  }
+
+  public static final class Offsets {
+    /**
+     * Robot center -> drum. Replaces the turret robot's turretOffset (-3.25in, -9in, 5in). TODO:
+     * measure; drum is on the back, centered.
+     */
+    public static final Transform3d drumOffset =
+        new Transform3d(
+            Units.inchesToMeters(-9), Units.inchesToMeters(0), Units.inchesToMeters(5), new Rotation3d());
+
+    public static final Transform2d drumOffset2d =
+        new Transform2d(drumOffset.getX(), drumOffset.getY(), new Rotation2d());
+  }
 
   public static enum Mode {
     /** Running on a real robot. */

@@ -38,6 +38,7 @@ import frc.robot.subsystems.feeder.Feeder;
 import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.ShootingIntakeCoordinator;
+import frc.robot.subsystems.shooter.DrumCalculator;
 import frc.robot.subsystems.shooter.Shooter;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
@@ -154,7 +155,7 @@ public class RobotContainer {
 
     RobotState.getInstance()
         .setPoseSupplier(drive::getPose); // TODO: Make these point to real systems
-    // RobotState.getInstance().setSpeedSupplier(drive::getChassisSpeeds);
+    RobotState.getInstance().setSpeedSupplier(drive::getChassisSpeeds);
     // RobotState.getInstance().setModuleStateSupplier(drive::getModuleStates);
     // RobotState.getInstance().setAccelerationSupplier(drive::getAcceleration);
     // RobotState.getInstance().setFlywheelRpsSupplier(flywheel::getAverageVelocity);
@@ -226,6 +227,19 @@ public class RobotContainer {
                 () -> -controller.getLeftY(),
                 () -> -controller.getLeftX(),
                 () -> Rotation2d.kZero));
+
+    // Shoot while right trigger is held: left stick drives x/y, heading is locked so the drum
+    // faces the target, and command_shoot raises the hood to the calculated angle.
+    controller
+        .rightTrigger()
+        .whileTrue(
+            DriveCommands.joystickDriveAtAngle(
+                    drive,
+                    () -> -controller.getLeftY(),
+                    () -> -controller.getLeftX(),
+                    () -> DrumCalculator.getInstance().getTargetHeading())
+                .beforeStarting(() -> DrumCalculator.getInstance().setCommandShoot(true))
+                .finallyDo(() -> DrumCalculator.getInstance().setCommandShoot(false)));
 
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
