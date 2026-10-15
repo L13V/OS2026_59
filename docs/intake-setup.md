@@ -57,7 +57,7 @@ configuration and goals are filled in; no hardware gains or RPM values were gues
    motor rotations, and velocity tolerance in RPM. Use measured settings for each
    side, since their signs and travel may differ. Spark position PID gains operate
    on native motor rotations and duty-cycle output.
-2. Configure `BedConstants.pivotControl` for the Spark Max bed pivot (CAN 48).
+2. Configure `BeltBedConstants.pivotControl` for the Spark Max bed pivot (CAN 48).
 3. Set `leftOutRotations`, `rightOutRotations`, and `upRotations` from measurements.
    Intake IN is defined as zero on each side; bed DOWN is defined as zero.
 4. Fill in `leftRollerControl` and `rightRollerControl` for the two Krakens. The

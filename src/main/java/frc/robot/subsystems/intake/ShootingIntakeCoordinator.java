@@ -3,7 +3,7 @@ package frc.robot.subsystems.intake;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.DriverStation;
-import frc.robot.Constants.BedConstants;
+import frc.robot.Constants.BeltBedConstants;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.subsystems.beltbed.BeltBed;
 import java.util.function.BooleanSupplier;
@@ -29,12 +29,12 @@ public final class ShootingIntakeCoordinator {
                 IntakeConstants.leftOutRotations,
                 IntakeConstants.rightInRotations,
                 IntakeConstants.rightOutRotations,
-                BedConstants.downRotations,
-                BedConstants.upRotations,
+                BeltBedConstants.downRotations,
+                BeltBedConstants.upRotations,
                 IntakeConstants.shootingCloseDurationSeconds,
                 IntakeConstants.bedMoveDelaySeconds,
                 IntakeConstants.deployTimeoutSeconds
-                    + BedConstants.pivotTimeoutSeconds
+                    + BeltBedConstants.pivotTimeoutSeconds
                     + IntakeConstants.bedMoveDelaySeconds)));
   }
 

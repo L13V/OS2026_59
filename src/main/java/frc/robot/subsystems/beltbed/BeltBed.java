@@ -1,7 +1,7 @@
 package frc.robot.subsystems.beltbed;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants.BedConstants;
+import frc.robot.Constants.BeltBedConstants;
 import frc.robot.util.LoggedMotor;
 import frc.robot.util.MotorIO;
 import frc.robot.util.PositionMotor;
@@ -18,7 +18,7 @@ public class BeltBed extends SubsystemBase {
   private final LoggedMotor roller;
 
   public BeltBed(MotorIO pivotIO, MotorIO rollerIO) {
-    pivot = new PositionMotor("BeltBed/Pivot", pivotIO, BedConstants.pivotControl);
+    pivot = new PositionMotor("BeltBed/Pivot", pivotIO, BeltBedConstants.pivotControl);
     roller = new LoggedMotor("BeltBed/Roller", rollerIO);
   }
 
@@ -60,11 +60,13 @@ public class BeltBed extends SubsystemBase {
 
   /** Place the bed fully DOWN while disabled before calling this. */
   public boolean establishDownReference() {
-    return pivot.establishReference(BedConstants.downRotations);
+    return pivot.establishReference(BeltBedConstants.downRotations);
   }
 
   private static double target(Position position) {
-    return position == Position.DOWN ? BedConstants.downRotations : BedConstants.upRotations;
+    return position == Position.DOWN
+        ? BeltBedConstants.downRotations
+        : BeltBedConstants.upRotations;
   }
 
   public void stopPivot() {

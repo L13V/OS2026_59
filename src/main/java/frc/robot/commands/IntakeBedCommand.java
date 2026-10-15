@@ -4,7 +4,7 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.Constants.BedConstants;
+import frc.robot.Constants.BeltBedConstants;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.subsystems.beltbed.BeltBed;
 import frc.robot.subsystems.intake.Intake;
@@ -104,7 +104,7 @@ public class IntakeBedCommand extends Command {
           fail("An intake side moved away from its target while the bed was moving.");
         } else if (bed.atPosition()) {
           setStage(Stage.COMPLETE);
-        } else if (now - stageStartTime >= BedConstants.pivotTimeoutSeconds) {
+        } else if (now - stageStartTime >= BeltBedConstants.pivotTimeoutSeconds) {
           fail("Belt bed did not reach its target before the timeout.");
         }
         break;

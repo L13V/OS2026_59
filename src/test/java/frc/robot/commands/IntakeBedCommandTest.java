@@ -134,7 +134,7 @@ class IntakeBedCommandTest {
     command.execute();
     time = IntakeConstants.bedMoveDelaySeconds + 0.1;
     command.execute();
-    time += frc.robot.Constants.BedConstants.pivotTimeoutSeconds + 0.1;
+    time += frc.robot.Constants.BeltBedConstants.pivotTimeoutSeconds + 0.1;
     command.execute();
     assertTrue(command.isFinished());
     assertTrue(intake.stopped);

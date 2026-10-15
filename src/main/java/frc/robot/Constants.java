@@ -29,17 +29,19 @@ public final class Constants { // TODO: Make zones applicable for drum
 
   /** Swerve configuration. */
   public static final class DriveConstants {
-    public static final double maxSpeedMetersPerSec = 4.8;
+    // Initial speed limit for NEO / MK4n L1+; refine using the measured speed on carpet.
+    public static final double maxSpeedMetersPerSec = 4.0;
     public static final double odometryFrequency = 100.0; // Hz
-    public static final double trackWidth = Units.inchesToMeters(26.5);
-    public static final double wheelBase = Units.inchesToMeters(26.5);
+    // Distances between module steering centers: left-right and front-back, respectively.
+    public static final double trackWidth = Units.inchesToMeters(23.78);
+    public static final double wheelBase = Units.inchesToMeters(22.25);
     public static final double driveBaseRadius = Math.hypot(trackWidth / 2.0, wheelBase / 2.0);
     public static final Translation2d[] moduleTranslations =
         new Translation2d[] {
-          new Translation2d(trackWidth / 2.0, wheelBase / 2.0),
-          new Translation2d(trackWidth / 2.0, -wheelBase / 2.0),
-          new Translation2d(-trackWidth / 2.0, wheelBase / 2.0),
-          new Translation2d(-trackWidth / 2.0, -wheelBase / 2.0)
+          new Translation2d(wheelBase / 2.0, trackWidth / 2.0),
+          new Translation2d(wheelBase / 2.0, -trackWidth / 2.0),
+          new Translation2d(-wheelBase / 2.0, trackWidth / 2.0),
+          new Translation2d(-wheelBase / 2.0, -trackWidth / 2.0)
         };
 
     // Zeroed rotation values for each module, see setup instructions
@@ -61,13 +63,16 @@ public final class Constants { // TODO: Make zones applicable for drum
     public static final int frontRightTurnCanId = 22;
     public static final int backRightTurnCanId = 42;
 
+    public static final int frontLeftEncoderCanId = 13;
+    public static final int frontRightEncoderCanId = 23;
+    public static final int backLeftEncoderCanId = 33;
+    public static final int backRightEncoderCanId = 43;
+
     // Drive motor configuration
     public static final int driveMotorCurrentLimit = 50;
-    public static final double wheelRadiusMeters = Units.inchesToMeters(1.5);
-    public static final double driveMotorReduction =
-        (45.0 * 22.0) / (14.0 * 15.0); // MAXSwerve with 14 pinion teeth
-    // and 22 spur teeth
-    public static final DCMotor driveGearbox = DCMotor.getNeoVortex(1);
+    public static final double wheelRadiusMeters = Units.inchesToMeters(2.0);
+    public static final double driveMotorReduction = 7.13; // SDS MK4n L1+
+    public static final DCMotor driveGearbox = DCMotor.getNEO(1);
 
     // Drive encoder configuration
     public static final double driveEncoderPositionFactor =
@@ -90,13 +95,16 @@ public final class Constants { // TODO: Make zones applicable for drum
     // Turn motor configuration
     public static final boolean turnInverted = false;
     public static final int turnMotorCurrentLimit = 20;
-    public static final double turnMotorReduction = 9424.0 / 203.0;
-    public static final DCMotor turnGearbox = DCMotor.getNeo550(1);
+    public static final double turnMotorReduction = 18.75; // SDS MK4n steering reduction
+    public static final DCMotor turnGearbox = DCMotor.getNEO(1);
 
-    // Turn encoder configuration
-    public static final boolean turnEncoderInverted = true;
-    public static final double turnEncoderPositionFactor = 2 * Math.PI; // Rotations -> Radians
-    public static final double turnEncoderVelocityFactor = (2 * Math.PI) / 60.0; // RPM -> Rad/Sec
+    // CANcoder direction; check positive steering is counterclockwise viewed from above.
+    public static final boolean turnEncoderInverted = false;
+    public static final double turnAbsoluteEncoderTimeoutSeconds = 0.1;
+    // Spark steering feedback uses motor encoders, synchronized from the CANcoders while disabled.
+    public static final double turnEncoderPositionFactor = 2 * Math.PI / turnMotorReduction;
+    public static final double turnEncoderVelocityFactor =
+        (2 * Math.PI) / 60.0 / turnMotorReduction;
 
     // Turn PID configuration
     public static final double turnKp = 2.0;
@@ -131,6 +139,12 @@ public final class Constants { // TODO: Make zones applicable for drum
     public static final int pivotCanId = 48;
     public static final int rollerCanId = 49;
 
+    public static final PositionControlConfig pivotControl = PositionControlConfig.unconfigured();
+    // Motor-shaft rotations; establish zero with the bed physically DOWN while disabled.
+    public static final double downRotations = 0.0;
+    public static final double upRotations = Double.NaN;
+    public static final double pivotTimeoutSeconds = 3.0;
+
     private BeltBedConstants() {}
   }
 
@@ -157,6 +171,28 @@ public final class Constants { // TODO: Make zones applicable for drum
     public static final int leftRollerCanId = 46;
     public static final int rightRollerCanId = 47;
 
+    // Each mechanically independent Spark Max deploy axis needs its own measured settings.
+    public static final PositionControlConfig leftDeployControl =
+        PositionControlConfig.unconfigured();
+    public static final PositionControlConfig rightDeployControl =
+        PositionControlConfig.unconfigured();
+    // Motor-shaft rotations; establish zero with BOTH intake sides physically IN while disabled.
+    public static final double leftInRotations = 0.0;
+    public static final double rightInRotations = 0.0;
+    public static final double leftOutRotations = Double.NaN;
+    public static final double rightOutRotations = Double.NaN;
+    public static final double bedMoveDelaySeconds = 0.2;
+    public static final double deployTimeoutSeconds = 3.0;
+    public static final double shootingCloseDurationSeconds = 3.0;
+
+    // The two Kraken rollers use Talon FX velocity control. Configure before enabling outputs.
+    public static final VelocityControlConfig leftRollerControl =
+        VelocityControlConfig.unconfigured();
+    public static final VelocityControlConfig rightRollerControl =
+        VelocityControlConfig.unconfigured();
+    public static final double rollerIdleRpm = Double.NaN;
+    public static final double rollerIntakeRpm = Double.NaN;
+
     private IntakeConstants() {}
   }
 
@@ -168,6 +204,111 @@ public final class Constants { // TODO: Make zones applicable for drum
     public static final int drumRightBCanId = 60;
 
     private ShooterConstants() {}
+  }
+
+  /** Limelight 4 MegaTag2 setup. Verify mounting pose and the AprilTag pipeline before fusion. */
+  public static final class VisionConstants {
+    public static final String limelightName = "limelight";
+    public static final boolean poseFusionEnabled = false;
+    // Use the external Pigeon heading until the Limelight installation has been checked.
+    public static final int imuMode = 0;
+    public static final double connectionTimeoutSeconds = 0.5;
+    public static final double maxMeasurementAgeSeconds = 0.5;
+    public static final double maxFutureTimestampSeconds = 0.05;
+    public static final double maxAngularVelocityRadPerSec = 2.0 * Math.PI;
+    public static final double maxZErrorMeters = 0.75;
+    public static final double linearStdDevBaseline = 0.1;
+    public static final double minLinearStdDevMeters = 0.1;
+    public static final double angularStdDev = Double.POSITIVE_INFINITY;
+
+    private VisionConstants() {}
+  }
+
+  /** Position gains use native motor rotations. An unconfigured axis cannot drive. */
+  public record PositionControlConfig(
+      double kP,
+      double kI,
+      double kD,
+      boolean inverted,
+      int currentLimitAmps,
+      double maxOutput,
+      double minRotations,
+      double maxRotations,
+      double positionToleranceRotations,
+      double velocityToleranceRpm) {
+    public static PositionControlConfig unconfigured() {
+      return new PositionControlConfig(
+          0.0, 0.0, 0.0, false, 0, 0.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN);
+    }
+
+    public boolean isConfigured() {
+      return Double.isFinite(kP)
+          && kP > 0.0
+          && Double.isFinite(kI)
+          && kI >= 0.0
+          && Double.isFinite(kD)
+          && kD >= 0.0
+          && currentLimitAmps > 0
+          && Double.isFinite(maxOutput)
+          && maxOutput > 0.0
+          && maxOutput <= 1.0
+          && Double.isFinite(minRotations)
+          && Double.isFinite(maxRotations)
+          && minRotations < maxRotations
+          && Double.isFinite(positionToleranceRotations)
+          && positionToleranceRotations > 0.0
+          && Double.isFinite(velocityToleranceRpm)
+          && velocityToleranceRpm > 0.0;
+    }
+
+    public boolean contains(double rotations) {
+      return isConfigured()
+          && Double.isFinite(rotations)
+          && rotations >= minRotations
+          && rotations <= maxRotations;
+    }
+  }
+
+  /** Talon FX gains use volts and rotations per second; requested roller speeds use RPM. */
+  public record VelocityControlConfig(
+      double kP,
+      double kI,
+      double kD,
+      double kS,
+      double kV,
+      double kA,
+      boolean inverted,
+      double supplyCurrentLimitAmps,
+      double statorCurrentLimitAmps,
+      double maxRpm) {
+    public static VelocityControlConfig unconfigured() {
+      return new VelocityControlConfig(0, 0, 0, 0, 0, 0, false, 0, 0, Double.NaN);
+    }
+
+    public boolean isConfigured() {
+      return Double.isFinite(kP)
+          && kP > 0.0
+          && Double.isFinite(kI)
+          && kI >= 0.0
+          && Double.isFinite(kD)
+          && kD >= 0.0
+          && Double.isFinite(kS)
+          && kS >= 0.0
+          && Double.isFinite(kV)
+          && kV >= 0.0
+          && Double.isFinite(kA)
+          && kA >= 0.0
+          && Double.isFinite(supplyCurrentLimitAmps)
+          && supplyCurrentLimitAmps > 0.0
+          && Double.isFinite(statorCurrentLimitAmps)
+          && statorCurrentLimitAmps > 0.0
+          && Double.isFinite(maxRpm)
+          && maxRpm > 0.0;
+    }
+
+    public boolean contains(double rpm) {
+      return isConfigured() && Double.isFinite(rpm) && Math.abs(rpm) <= maxRpm;
+    }
   }
 
   public static final class FieldConstants {
@@ -265,8 +406,6 @@ public final class Constants { // TODO: Make zones applicable for drum
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
   public static final boolean disableFlipping = false;
 
-
-
   public static enum Mode {
     /** Running on a real robot. */
     REAL,
@@ -277,5 +416,4 @@ public final class Constants { // TODO: Make zones applicable for drum
     /** Replaying from a log file. */
     REPLAY
   }
-
 }
