@@ -126,7 +126,7 @@ public final class Constants { // TODO: Make zones applicable for drum
             rollerConfig.idleMode(IdleMode.kCoast);
             rollerConfig.inverted(false);
 
-            rollerConfig.smartCurrentLimit(100);
+            rollerConfig.smartCurrentLimit(50);
         }
     }
 
@@ -144,7 +144,7 @@ public final class Constants { // TODO: Make zones applicable for drum
             // Left
             feederLeftMotorConfig.idleMode(IdleMode.kCoast);
             feederLeftMotorConfig.inverted(feederInverted);
-            feederLeftMotorConfig.smartCurrentLimit(80);
+            feederLeftMotorConfig.smartCurrentLimit(70, 70);
 
             // Right
             feederRightMotorConfig.apply(feederLeftMotorConfig);
@@ -173,26 +173,29 @@ public final class Constants { // TODO: Make zones applicable for drum
             // Left A
             leftAMotorConfig.idleMode(IdleMode.kCoast);
             leftAMotorConfig.inverted(flywheelInverted);
-            leftAMotorConfig.smartCurrentLimit(35,35);
+            leftAMotorConfig.smartCurrentLimit(30, 30);
             leftAMotorConfig.closedLoop.p(0.0002);
             leftAMotorConfig.closedLoop.i(0.04);
             leftAMotorConfig.closedLoop.d(0.01);
             leftAMotorConfig.closedLoop.feedForward.kV(0.002);
             leftAMotorConfig.closedLoop.iMaxAccum(0.015);
             leftAMotorConfig.closedLoop.minOutput(-1);
-            leftAMotorConfig.closedLoop.maxOutput(-0.5);
+            leftAMotorConfig.closedLoop.maxOutput(-0.3);
 
             // Left B
             leftBMotorConfig.apply(leftAMotorConfig);
             leftBMotorConfig.follow(leftAMotorID, false);
+            leftBMotorConfig.smartCurrentLimit(30, 30);
 
             // Right A
             rightAMotorConfig.apply(leftAMotorConfig);
             rightAMotorConfig.follow(leftAMotorID, true);
+            rightAMotorConfig.smartCurrentLimit(30, 30);
 
             // Right B
             rightBMotorConfig.apply(leftAMotorConfig);
             rightBMotorConfig.follow(leftAMotorID, true);
+            rightBMotorConfig.smartCurrentLimit(30, 30);
 
         }
 
@@ -209,9 +212,9 @@ public final class Constants { // TODO: Make zones applicable for drum
             rollerMotorConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
 
             rollerMotorConfig.CurrentLimits.StatorCurrentLimitEnable = false;
-            rollerMotorConfig.CurrentLimits.StatorCurrentLimit = 60.0; // TODO: until its too slow.
-            rollerMotorConfig.CurrentLimits.SupplyCurrentLimit = 40.0;
-            rollerMotorConfig.CurrentLimits.SupplyCurrentLowerLimit = 2.0; // 0.0 = disabled.
+            rollerMotorConfig.CurrentLimits.StatorCurrentLimit = 70.0; // TODO: until its too slow.
+            rollerMotorConfig.CurrentLimits.SupplyCurrentLimit = 70.0;
+            rollerMotorConfig.CurrentLimits.SupplyCurrentLowerLimit = 3.0; // 0.0 = disabled.
             rollerMotorConfig.CurrentLimits.SupplyCurrentLowerTime = 30.0;
             rollerMotorConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
 
@@ -235,7 +238,7 @@ public final class Constants { // TODO: Make zones applicable for drum
 
         static {
             deployLeftConfig.idleMode(IdleMode.kCoast);
-            deployLeftConfig.smartCurrentLimit(40, 20);
+            deployLeftConfig.smartCurrentLimit(20, 20);
 
             deployLeftConfig.encoder.positionConversionFactor(1.0);
             deployLeftConfig.encoder.velocityConversionFactor(1.0);
@@ -275,7 +278,7 @@ public final class Constants { // TODO: Make zones applicable for drum
         public static final int leftMotorID = 52;
         public static final int rightMotorID = 53;
 
-        public static final double forwardSoftLimit = 35.26; // TODO: Tune Me!!!
+        public static final double forwardSoftLimit = 40; // TODO: Tune Me!!!
         public static final double reverseSoftLimit = 0.0;
 
         public static final SparkMaxConfig leftMotorConfig = new SparkMaxConfig();

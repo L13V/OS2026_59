@@ -177,7 +177,7 @@ public class RobotContainer {
         return Commands.startEnd(() -> {
             intake.setDeployPosition(IntakeConstants.reverseSoftLimit);
             intake.setRollerVoltage(13);
-            beltbed.setVoltage(4.0);
+            beltbed.setVoltage(0.0);
             // beltbed.set
         }, () -> {
             intake.stopRollers();
@@ -199,12 +199,12 @@ public class RobotContainer {
                 // On first press
                 Commands.run(() -> {
                     // On first press
-                    intake.setRollerVoltage(4);
+                    intake.setRollerVoltage(6);
                     beltbed.setRollerVoltage(13);
                     feeder.setVoltage(13);
-                    flywheel.setVelocity(3500.0);
-                    hood.setPivotPosition(16);
-                }, intake, beltbed, feeder, flywheel).withTimeout(3.0),
+                    flywheel.setVelocity(60);
+                    hood.setPivotPosition(15);
+                }, intake, beltbed, feeder, flywheel).withTimeout(999.0),
                 // After 3 seconds
                 Commands.runOnce(() -> {
                     // After 3 seconds
@@ -228,12 +228,12 @@ public class RobotContainer {
                 // On first press
                 Commands.run(() -> {
                     // On first press
-                    intake.setRollerVoltage(4);
-                    beltbed.setRollerVoltage(4);
+                    intake.setRollerVoltage(6);
+                    beltbed.setRollerVoltage(13);
                     feeder.setVoltage(13);
-                    flywheel.setVelocity(5100);
-                    hood.setPivotPosition(30);
-                }, intake, beltbed, feeder, flywheel).withTimeout(3.0),
+                    flywheel.setVelocity(85);
+                    hood.setPivotPosition(33);
+                }, intake, beltbed, feeder, flywheel).withTimeout(999.0),
                 // After 3 seconds
                 Commands.runOnce(() -> {
                     // After 3 seconds
