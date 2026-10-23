@@ -42,6 +42,7 @@ import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 import ramtech.os2026.Constants;
 import ramtech.os2026.Constants.Mode;
+import ramtech.os2026.util.AllianceFlipUtil;
 import ramtech.os2026.util.LocalADStarAK;
 
 public class Drive extends SubsystemBase {
@@ -268,7 +269,8 @@ public class Drive extends SubsystemBase {
     }
 
     public void resetGyro() {
-        setPose(new Pose2d(poseEstimator.getEstimatedPosition().getTranslation(), new Rotation2d()));
+        setPose(new Pose2d(poseEstimator.getEstimatedPosition().getTranslation(),
+                AllianceFlipUtil.apply(Rotation2d.k180deg)));
     }
 
     /** Adds a new timestamped vision measurement. */

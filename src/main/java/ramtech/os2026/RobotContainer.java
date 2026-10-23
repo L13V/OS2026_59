@@ -43,6 +43,11 @@ import ramtech.os2026.subsystems.shooter.hood.Hood;
 import ramtech.os2026.subsystems.shooter.hood.HoodIO;
 import ramtech.os2026.subsystems.shooter.hood.HoodIOReal;
 import ramtech.os2026.subsystems.shooter.hood.HoodIOSim;
+import ramtech.os2026.subsystems.vision.Vision;
+import ramtech.os2026.subsystems.vision.VisionConstants;
+import ramtech.os2026.subsystems.vision.VisionIO;
+import ramtech.os2026.subsystems.vision.VisionIOPhotonVision;
+import ramtech.os2026.subsystems.vision.VisionIOPhotonVisionSim;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a "declarative" paradigm, very
@@ -57,6 +62,8 @@ public class RobotContainer {
     private final Feeder feeder;
     private final Flywheel flywheel;
     private final Hood hood;
+
+    private final Vision vision;
 
     // Controller
     private final CommandXboxController controller = new CommandXboxController(0);
@@ -76,6 +83,8 @@ public class RobotContainer {
                 feeder = new Feeder(new FeederIOReal());
                 flywheel = new Flywheel(new FlywheelIOReal());
                 hood = new Hood(new HoodIOReal());
+                vision = new Vision(drive::addVisionMeasurement,
+                        new VisionIOPhotonVision("RamCam", VisionConstants.robotToRamCam));
                 break;
 
             case SIM:
@@ -88,7 +97,8 @@ public class RobotContainer {
                 feeder = new Feeder(new FeederIOSim());
                 flywheel = new Flywheel(new FlywheelIOSim());
                 hood = new Hood(new HoodIOSim());
-
+                vision = new Vision(drive::addVisionMeasurement, new VisionIOPhotonVisionSim(VisionConstants.name,
+                        VisionConstants.robotToRamCam, drive::getPose));
                 break;
 
             default:
@@ -100,6 +110,7 @@ public class RobotContainer {
                 feeder = new Feeder(new FeederIO() {});
                 flywheel = new Flywheel(new FlywheelIO() {});
                 hood = new Hood(new HoodIO() {});
+                vision = new Vision(drive::addVisionMeasurement, new VisionIO() {});
 
                 break;
         }
