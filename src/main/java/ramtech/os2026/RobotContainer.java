@@ -115,16 +115,16 @@ public class RobotContainer {
                 break;
         }
 
-        RobotState.getInstance().setPoseSupplier(drive::getPose); // TODO: Make these point to real systems
-        RobotState.getInstance().setleftintake(intake::getLeftDeployPosition); // TODO: Make these point to real systems
-        RobotState.getInstance().setrightintake(intake::getLeftDeployPosition); // TODO: Make these point to real systems
+        RobotState.getInstance().setPoseSupplier(drive::getPose);
+        RobotState.getInstance().setleftintake(intake::getLeftDeployPosition);
+        RobotState.getInstance().setrightintake(intake::getLeftDeployPosition);
 
-        // RobotState.getInstance().setSpeedSupplier(drive::getChassisSpeeds);
-        // RobotState.getInstance().setModuleStateSupplier(drive::getModuleStates);
-        // RobotState.getInstance().setAccelerationSupplier(drive::getAcceleration);
-        // RobotState.getInstance().setFlywheelRpsSupplier(flywheel::getAverageVelocity);
-        // RobotState.getInstance().setHoodAngleSupplier(hood::getHoodAngle);
-        // RobotState.getInstance().setGyroAngleRateSupplier(drive::getGyroAngleRate);
+        RobotState.getInstance().setSpeedSupplier(drive::getChassisSpeeds);
+        RobotState.getInstance().setModuleStateSupplier(drive::getModuleStates);
+        RobotState.getInstance().setAccelerationSupplier(drive::getAcceleration);
+        RobotState.getInstance().setFlywheelRpsSupplier(flywheel::getVelocity);
+        RobotState.getInstance().setHoodAngleSupplier(hood::getHoodAngle);
+        RobotState.getInstance().setGyroAngleRateSupplier(drive::getGyroAngleRate);
 
         // Set up auto routines
         autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());

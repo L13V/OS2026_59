@@ -73,4 +73,8 @@ public class Flywheel extends FullSubsystem {
         outputs.mode = FlywheelIOOutputMode.OFF;
         outputs.flywheelVelocitySetpoint = 0.0;
     }
+
+    public double getVelocity() {
+        return ((inputs.leftAMotorRps + inputs.leftBMotorRps + inputs.rightAMotorRps + inputs.rightBMotorRps)/4.0);
+    }
 }

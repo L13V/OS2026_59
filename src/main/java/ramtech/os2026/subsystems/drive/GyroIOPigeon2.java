@@ -18,6 +18,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.LinearAcceleration;
 import java.util.Queue;
 
 /** IO implementation for Pigeon 2. */
@@ -27,12 +28,17 @@ public class GyroIOPigeon2 implements GyroIO {
     private final Queue<Double> yawPositionQueue;
     private final Queue<Double> yawTimestampQueue;
     private final StatusSignal<AngularVelocity> yawVelocity = pigeon.getAngularVelocityZWorld();
+    private final StatusSignal<LinearAcceleration> accelX = pigeon.getAccelerationX();
+    private final StatusSignal<LinearAcceleration> accelY = pigeon.getAccelerationX();
+    private final StatusSignal<LinearAcceleration> accelZ = pigeon.getAccelerationX();
+
 
     public GyroIOPigeon2() {
         pigeon.getConfigurator().apply(new Pigeon2Configuration());
         pigeon.getConfigurator().setYaw(0.0);
         yaw.setUpdateFrequency(odometryFrequency);
         yawVelocity.setUpdateFrequency(50.0);
+        BaseStatusSignal.setUpdateFrequencyForAll(50.0, accelX,accelY,accelZ);
         pigeon.optimizeBusUtilization();
         yawTimestampQueue = SparkOdometryThread.getInstance().makeTimestampQueue();
         var yawClone = yaw.clone(); // Status signals are not thread-safe
@@ -49,6 +55,11 @@ public class GyroIOPigeon2 implements GyroIO {
         inputs.odometryYawTimestamps = yawTimestampQueue.stream().mapToDouble((Double value) -> value).toArray();
         inputs.odometryYawPositions = yawPositionQueue.stream().map((Double value) -> Rotation2d.fromDegrees(value))
                 .toArray(Rotation2d[]::new);
+
+        inputs.accelX = accelX.getValueAsDouble();
+        inputs.accelY = accelX.getValueAsDouble();
+        inputs.accelZ = accelX.getValueAsDouble();
+
         yawTimestampQueue.clear();
         yawPositionQueue.clear();
     }

@@ -97,7 +97,7 @@ public final class Constants { // TODO: Make zones applicable for drum
 
         static {
             pivotConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
-            pivotConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+            pivotConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
             pivotConfig.CurrentLimits.StatorCurrentLimitEnable = false;
             pivotConfig.CurrentLimits.StatorCurrentLimit = 20.0; // TODO: until its too slow.
@@ -114,7 +114,7 @@ public final class Constants { // TODO: Make zones applicable for drum
             pivotConfig.Slot0.kS = 0.0;
 
             pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-            pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 30.0; // TODO: Fix
+            pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 24.0; // TODO: Fix
             pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
             pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = 0.0; // TODO: Fix
         }
@@ -232,7 +232,7 @@ public final class Constants { // TODO: Make zones applicable for drum
         public static final SparkMaxConfig deployLeftConfig = new SparkMaxConfig();
         public static final SparkMaxConfig deployRightConfig = new SparkMaxConfig();
 
-        public static final boolean deployInverted = false; // TODO: Check
+        public static final boolean deployInverted = true; // TODO: Check
 
         public static final double cosMultiplier = 1;
 

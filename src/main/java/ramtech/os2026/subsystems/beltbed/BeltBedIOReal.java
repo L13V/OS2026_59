@@ -18,6 +18,8 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import ramtech.os2026.Constants.BeltBedConstants;
+import ramtech.os2026.Constants.IntakeConstants;
+import ramtech.os2026.RobotState;
 import ramtech.os2026.util.DynamicRateLimiter;
 import ramtech.os2026.util.SparkUtil;
 
@@ -105,7 +107,11 @@ public class BeltBedIOReal implements BeltBedIO {
                 break;
             case VOLTAGE:
                 pivotMotor.setVoltage(outputs.pivotVoltage);
+            case INTAKE:
+            double left = RobotState.getInstance().leftintake()/((IntakeConstants.forwardSoftLimit-IntakeConstants.reverseSoftLimit)); // 0-1
+            double right = RobotState.getInstance().rightintake()/((IntakeConstants.forwardSoftLimit-IntakeConstants.reverseSoftLimit)); // 0-1
 
+            pivotMotor.setControl(pivotPosition.withPosition(null));
             default:
                 break;
         }

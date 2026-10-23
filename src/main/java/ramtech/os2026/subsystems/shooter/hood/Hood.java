@@ -61,4 +61,5 @@ public class Hood extends FullSubsystem {
     public void stop() {
         outputs.mode = HoodIOOutputMode.OFF;
     }
+
 }
