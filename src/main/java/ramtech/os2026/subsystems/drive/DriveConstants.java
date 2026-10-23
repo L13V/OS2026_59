@@ -15,28 +15,26 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 
 public class DriveConstants {
-    // Initial speed limit for NEO / MK4n L1+; refine using the measured speed on carpet.
-    public static final double maxSpeedMetersPerSec = 5.0;
+    // Initial speed limit for NEO / MK4n L2+; refine using the measured speed on carpet.
+    public static final double maxSpeedMetersPerSec = 6.0;
     public static final double odometryFrequency = 100.0; // Hz
     // Distances between module steering centers: left-right and front-back, respectively.
     public static final double trackWidth = Units.inchesToMeters(23.75);
     public static final double wheelBase = Units.inchesToMeters(22.25);
     public static final double driveBaseRadius = Math.hypot(trackWidth / 2.0, wheelBase / 2.0);
-    public static final Translation2d[] moduleTranslations = new Translation2d[] {
-            new Translation2d(wheelBase / 2.0, trackWidth / 2.0), new Translation2d(wheelBase / 2.0, -trackWidth / 2.0),
-            new Translation2d(-wheelBase / 2.0, trackWidth / 2.0),
-            new Translation2d(-wheelBase / 2.0, -trackWidth / 2.0) };
+    public static final Translation2d[] moduleTranslations =
+        new Translation2d[] {
+          new Translation2d(wheelBase / 2.0, trackWidth / 2.0),
+          new Translation2d(wheelBase / 2.0, -trackWidth / 2.0),
+          new Translation2d(-wheelBase / 2.0, trackWidth / 2.0),
+          new Translation2d(-wheelBase / 2.0, -trackWidth / 2.0)
+        };
 
     // Zeroed rotation values for each module, see setup instructions
-    public static final Rotation2d frontLeftZeroRotation = new Rotation2d(0.7639224529266357);
-    public static final Rotation2d frontRightZeroRotation = new Rotation2d(2.070873975753784);
-    public static final Rotation2d backLeftZeroRotation = new Rotation2d(2.3669323921203613);
-    public static final Rotation2d backRightZeroRotation = new Rotation2d(0.7501165866851807);
-
-    // public static final Rotation2d frontLeftZeroRotation = new Rotation2d(0.7639224529266357 - 3.1263370513916016);
-    // public static final Rotation2d frontRightZeroRotation = new Rotation2d(2.070873975753784 + 3.13891863822937);
-    // public static final Rotation2d backLeftZeroRotation = new Rotation2d(2.3669323921203613 - 3.135681688785553);
-    // public static final Rotation2d backRightZeroRotation = new Rotation2d(0.7501165866851807 + 3.1415162086486816);
+    public static final Rotation2d frontLeftZeroRotation = new Rotation2d(0.122803);
+    public static final Rotation2d frontRightZeroRotation = new Rotation2d(-0.167246);
+    public static final Rotation2d backLeftZeroRotation = new Rotation2d(0.376709);
+    public static final Rotation2d backRightZeroRotation = new Rotation2d(-0.187012);
 
     // Device CAN IDs
     public static final int pigeonCanId = 2;
@@ -57,10 +55,9 @@ public class DriveConstants {
     public static final int backRightTurnCanId = 42;
 
     // Drive motor configuration
-    public static final int driveMotorCurrentLimit = 40;
+    public static final int driveMotorCurrentLimit = 60;
     public static final double wheelRadiusMeters = Units.inchesToMeters(2.0);
-    public static final double driveMotorReduction = 7.13; // MAXSwerve with 14 pinion teeth
-    // and 22 spur teeth
+    public static final double driveMotorReduction = 5.9; // SDS MK4n L2+
     public static final DCMotor driveGearbox = DCMotor.getNEO(1);
 
     // Drive encoder configuration
@@ -70,7 +67,7 @@ public class DriveConstants {
     // Wheel Rad/Sec
 
     // Drive PID configuration
-    public static final double driveKp = 0.0008;
+    public static final double driveKp = 0.001;
     public static final double driveKd = 0.0;
     public static final double driveKs = 0.0;
     public static final double driveKv = 0.1;
@@ -100,9 +97,9 @@ public class DriveConstants {
     public static final double turnPIDMaxInput = 2 * Math.PI; // Radians
 
     // PathPlanner configuration TODO: Update constants for PP.
-    public static final double robotMassKg = 74.088;
-    public static final double robotMOI = 6.883;
-    public static final double wheelCOF = 1.2;
+    public static final double robotMassKg = 60;
+    public static final double robotMOI = 7;
+    public static final double wheelCOF = 1;
     public static final RobotConfig ppConfig = new RobotConfig(robotMassKg, robotMOI,
             new ModuleConfig(wheelRadiusMeters, maxSpeedMetersPerSec, wheelCOF,
                     driveGearbox.withReduction(driveMotorReduction), driveMotorCurrentLimit, 1),

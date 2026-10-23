@@ -199,11 +199,11 @@ public class RobotContainer {
                 // On first press
                 Commands.run(() -> {
                     // On first press
-                    intake.setRollerVoltage(4.0);
+                    intake.setRollerVoltage(4);
                     beltbed.setRollerVoltage(13);
-                    feeder.setVoltage(13.0);
-                    flywheel.setVelocity(5000.0);
-                    hood.setPivotPosition(20);
+                    feeder.setVoltage(13);
+                    flywheel.setVelocity(3500.0);
+                    hood.setPivotPosition(16);
                 }, intake, beltbed, feeder, flywheel).withTimeout(3.0),
                 // After 3 seconds
                 Commands.runOnce(() -> {
@@ -228,11 +228,11 @@ public class RobotContainer {
                 // On first press
                 Commands.run(() -> {
                     // On first press
-                    intake.setRollerVoltage(4.0);
-                    beltbed.setRollerVoltage(13);
-                    feeder.setVoltage(13.0);
-                    flywheel.setVelocity(9999.0);
-                    hood.setPivotPosition(35);
+                    intake.setRollerVoltage(4);
+                    beltbed.setRollerVoltage(4);
+                    feeder.setVoltage(13);
+                    flywheel.setVelocity(5100);
+                    hood.setPivotPosition(30);
                 }, intake, beltbed, feeder, flywheel).withTimeout(3.0),
                 // After 3 seconds
                 Commands.runOnce(() -> {

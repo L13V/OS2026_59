@@ -101,20 +101,20 @@ public final class Constants { // TODO: Make zones applicable for drum
 
             pivotConfig.CurrentLimits.StatorCurrentLimitEnable = false;
             pivotConfig.CurrentLimits.StatorCurrentLimit = 20.0; // TODO: until its too slow.
-            pivotConfig.CurrentLimits.SupplyCurrentLimit = 6.0;
-            pivotConfig.CurrentLimits.SupplyCurrentLowerLimit = 0.0; // 0.0 = disabled.
+            pivotConfig.CurrentLimits.SupplyCurrentLimit = 5.0;
+            pivotConfig.CurrentLimits.SupplyCurrentLowerLimit = 1.0; // 0.0 = disabled.
             // pivotConfig.CurrentLimits.SupplyCurrentLowerTime = 15.0;
 
             pivotConfig.Feedback.RotorToSensorRatio = 1.0;
             pivotConfig.Feedback.SensorToMechanismRatio = 1.0;
 
-            pivotConfig.Slot0.kP = 0.0;
-            pivotConfig.Slot0.kI = 0.0;
+            pivotConfig.Slot0.kP = 1.0;
+            pivotConfig.Slot0.kI = 0.01;
             pivotConfig.Slot0.kD = 0.0;
             pivotConfig.Slot0.kS = 0.0;
 
             pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-            pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 1000.0; // TODO: Fix
+            pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 30.0; // TODO: Fix
             pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
             pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = 0.0; // TODO: Fix
         }
@@ -173,14 +173,14 @@ public final class Constants { // TODO: Make zones applicable for drum
             // Left A
             leftAMotorConfig.idleMode(IdleMode.kCoast);
             leftAMotorConfig.inverted(flywheelInverted);
-            leftAMotorConfig.smartCurrentLimit(30);
-
-            leftAMotorConfig.closedLoop.p(0.0005);
-            leftAMotorConfig.closedLoop.i(0.0);
-            leftAMotorConfig.closedLoop.d(0.0);
-            leftAMotorConfig.closedLoop.feedForward.kV(0.0021);
+            leftAMotorConfig.smartCurrentLimit(35,35);
+            leftAMotorConfig.closedLoop.p(0.0002);
+            leftAMotorConfig.closedLoop.i(0.04);
+            leftAMotorConfig.closedLoop.d(0.01);
+            leftAMotorConfig.closedLoop.feedForward.kV(0.002);
+            leftAMotorConfig.closedLoop.iMaxAccum(0.015);
             leftAMotorConfig.closedLoop.minOutput(-1);
-            leftAMotorConfig.closedLoop.maxOutput(-0.59);
+            leftAMotorConfig.closedLoop.maxOutput(-0.5);
 
             // Left B
             leftBMotorConfig.apply(leftAMotorConfig);
