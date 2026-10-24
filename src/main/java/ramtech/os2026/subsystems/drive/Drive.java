@@ -235,7 +235,7 @@ public class Drive extends SubsystemBase {
     }
 
     public double[] getAcceleration() {
-        return new double[]{gyroInputs.accelX,gyroInputs.accelY,gyroInputs.accelZ};
+        return new double[] { gyroInputs.accelX, gyroInputs.accelY, gyroInputs.accelZ };
     }
 
     /** Returns the position of each module in radians. */

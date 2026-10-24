@@ -53,6 +53,10 @@ public class Hood extends FullSubsystem {
         return inputs.leftMotorPosition;
     }
 
+    public void useCalculation() {
+        outputs.mode = HoodIOOutputMode.CALCULATED;
+    }
+
     public void setPivotPosition(double position) {
         outputs.mode = HoodIOOutputMode.POSITION;
         outputs.positionSetpoint = position;

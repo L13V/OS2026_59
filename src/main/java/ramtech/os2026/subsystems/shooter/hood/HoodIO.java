@@ -29,7 +29,7 @@ public interface HoodIO {
 
     @AutoLog
     public static class HoodIOOutputs {
-        public HoodIOOutputMode mode = HoodIOOutputMode.OFF;
+        public HoodIOOutputMode mode = HoodIOOutputMode.CALCULATED;
         public double positionSetpoint = 0.0;
     }
 

@@ -38,7 +38,7 @@ public interface FlywheelIO {
 
     @AutoLog
     public static class FlywheelIOOutputs {
-        public FlywheelIOOutputMode mode = FlywheelIOOutputMode.OFF;
+        public FlywheelIOOutputMode mode = FlywheelIOOutputMode.CALCULATED;
         public double flywheelVelocitySetpoint = 0.0;
     }
 

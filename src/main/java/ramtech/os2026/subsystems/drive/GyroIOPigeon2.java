@@ -32,13 +32,12 @@ public class GyroIOPigeon2 implements GyroIO {
     private final StatusSignal<LinearAcceleration> accelY = pigeon.getAccelerationX();
     private final StatusSignal<LinearAcceleration> accelZ = pigeon.getAccelerationX();
 
-
     public GyroIOPigeon2() {
         pigeon.getConfigurator().apply(new Pigeon2Configuration());
         pigeon.getConfigurator().setYaw(0.0);
         yaw.setUpdateFrequency(odometryFrequency);
         yawVelocity.setUpdateFrequency(50.0);
-        BaseStatusSignal.setUpdateFrequencyForAll(50.0, accelX,accelY,accelZ);
+        BaseStatusSignal.setUpdateFrequencyForAll(50.0, accelX, accelY, accelZ);
         pigeon.optimizeBusUtilization();
         yawTimestampQueue = SparkOdometryThread.getInstance().makeTimestampQueue();
         var yawClone = yaw.clone(); // Status signals are not thread-safe

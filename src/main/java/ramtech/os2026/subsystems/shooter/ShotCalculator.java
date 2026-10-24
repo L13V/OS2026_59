@@ -5,6 +5,7 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.util.Units;
 import org.littletonrobotics.junction.Logger;
 import ramtech.os2026.Constants.FieldConstants;
 import ramtech.os2026.Constants.TargetPoses;
@@ -38,6 +39,8 @@ public class ShotCalculator {
     private volatile ShotParameters latest = new ShotParameters(0, 0, 0, false);
     private volatile ShotParameters last = new ShotParameters(0, 0, 0, false);
 
+    private boolean shotRequested = false;
+
     private static final Zones zoneUtil = new Zones();
 
     private Pose3d targetPose = TargetPoses.hub;
@@ -48,13 +51,13 @@ public class ShotCalculator {
      */
 
     private static final double shotCeiling = 2.8; // m
-    private static final double rpsMin = 40;
-    private static final double rpsMax = 90;
+    private static final double rpsMin = 50;
+    private static final double rpsMax = 85;
     private static final double rpsBump = 0;
-    private static final double rpsMult = 1.6;
+    private static final double rpsMult = 1.95;
 
-    public static final double hoodMinAngle = Math.toRadians(79);
-    private static final double hoodRange = Math.toRadians(41.2122);
+    public static final double hoodMinAngle = Math.toRadians(78);
+    private static final double hoodRange = Math.toRadians(41);
     //public static final double hoodMaxAngle = hoodMinAngle - hoodRange; //Practice Field Setting
     private static final double hoodMaxAngle = Math.toRadians(48);//Real Field Setting
     private static final double hoodSafeRange = Math.toRadians(19);
@@ -79,6 +82,10 @@ public class ShotCalculator {
     private static final Rotation2d drumAngle = Rotation2d.kPi;
 
     //Start of the calculations
+
+    public void requestShot(boolean request) {
+        shotRequested = request;
+    }
 
     public Rotation2d getAngleToTarget(Pose3d robotPose, Pose3d targetPose) {
         var translationToTarget = targetPose.getTranslation().minus(robotPose.getTranslation());
@@ -176,12 +183,14 @@ public class ShotCalculator {
                 break;
         }
 
+        double lastHoodAngleRad = hoodMinAngle - Math.toRadians(last.hoodAngle);
+
         targetPose = AllianceFlipUtil.apply(targetPose);
 
         double drumStaticToTarget = getDrumDistanceToTarget(new Pose3d(robotPose), targetPose);
 
-        double vertExit = (Math.sin(last.hoodAngle) * ((ballDiameter + flyWheelDiam - ballCompression) / 2));
-        double latExit = (Math.cos(last.hoodAngle) * ((ballDiameter + flyWheelDiam - ballCompression) / 2));
+        double vertExit = (Math.sin(lastHoodAngleRad) * ((ballDiameter + flyWheelDiam - ballCompression) / 2));
+        double latExit = (Math.cos(lastHoodAngleRad) * ((ballDiameter + flyWheelDiam - ballCompression) / 2));
 
         double shotHeight = (DriveConstants.wheelRadiusMeters + 0.3874065 + vertExit);
         double trajectoryCeiling = (shotCeiling - shotHeight);
@@ -217,7 +226,6 @@ public class ShotCalculator {
 
         Translation2d velocityVectorField = horizontalVelocityCombo.rotateBy(fieldAngleToTarget);
 
-        double lastHoodAngleRad = hoodMinAngle - Math.toRadians(last.hoodAngle);
         hoodAngle = DataProcessing.rawToSmooth(2, lastHoodAngleRad, hoodAngle);
 
         if ((robotPose.getY() > 6.944 || robotPose.getY() < 1.1) && ((robotPose.getX() > 4 && robotPose.getX() < 5.2)
@@ -240,20 +248,20 @@ public class ShotCalculator {
 
         int sampleMode = 1;
 
-        if (!robotState.imTrynaShootTheBallOrSomeShi()) {
+        if (!shotRequested) {
             sampleMode = 100;
             hoodAngle = hoodMinAngle;
         }
         double flyWheelTarget = ((velocityTarget / (flyWheelCircum * flyWheelRatio)) * rpsMult) + rpsBump;
         double flyWheelVelocity = DataProcessing.rawToSmooth(sampleMode, last.flyWheelVelocity, flyWheelTarget);
 
-        flyWheelVelocity = DataProcessing.sanitize(last.flyWheelVelocity, rpsMin, 111, flyWheelVelocity);
+        flyWheelVelocity = DataProcessing.sanitize(last.flyWheelVelocity, rpsMin, rpsMax, flyWheelVelocity);
 
         Rotation2d dynamicRobotAngle = velocityVectorField.getAngle().plus(drumAngle);
         double robotTargetAngle = dynamicRobotAngle.getDegrees() - Math.toDegrees((angleRate * tReact));
 
-        latest = new ShotParameters(hoodAngle, flyWheelVelocity, robotTargetAngle,
-                ((flyWheelVelocity > (flyWheelTarget * 0.9)) && shotActive));
+        latest = new ShotParameters(Units.radiansToDegrees(hoodMinAngle - hoodAngle), flyWheelVelocity,
+                robotTargetAngle, ((RobotState.getInstance().getFlywheelRps() > (flyWheelTarget * 0.9))));
 
         last = latest;
     }

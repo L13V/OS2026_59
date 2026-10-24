@@ -8,6 +8,7 @@
 package ramtech.os2026;
 
 import com.pathplanner.lib.auto.AutoBuilder;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -35,6 +36,7 @@ import ramtech.os2026.subsystems.intake.Intake;
 import ramtech.os2026.subsystems.intake.IntakeIO;
 import ramtech.os2026.subsystems.intake.IntakeIOReal;
 import ramtech.os2026.subsystems.intake.IntakeIOSim;
+import ramtech.os2026.subsystems.shooter.ShotCalculator;
 import ramtech.os2026.subsystems.shooter.flywheel.Flywheel;
 import ramtech.os2026.subsystems.shooter.flywheel.FlywheelIO;
 import ramtech.os2026.subsystems.shooter.flywheel.FlywheelIOReal;
@@ -117,7 +119,7 @@ public class RobotContainer {
 
         RobotState.getInstance().setPoseSupplier(drive::getPose);
         RobotState.getInstance().setleftintake(intake::getLeftDeployPosition);
-        RobotState.getInstance().setrightintake(intake::getLeftDeployPosition);
+        RobotState.getInstance().setrightintake(intake::getRightDeployPosition);
 
         RobotState.getInstance().setSpeedSupplier(drive::getChassisSpeeds);
         RobotState.getInstance().setModuleStateSupplier(drive::getModuleStates);
@@ -151,14 +153,15 @@ public class RobotContainer {
     private void configureButtonBindings() {
         // Default command, normal field-relative drive
         drive.setDefaultCommand(DriveCommands.joystickDrive(drive, () -> -controller.getLeftY(),
-                () -> -controller.getLeftX(), () -> controller.getRightX()));
+                () -> -controller.getLeftX(), () -> -controller.getRightX()));
 
-        // // SOTM
-        // controller.rightBumper()
-        //         .whileTrue(DriveCommands.joystickDriveAtAngle(drive, () -> -controller.getLeftY(),
-        //                 () -> -controller.getLeftX(),
-        //                 () -> new Rotation2d(ShotCalculator.getInstance().getLatest().robotTargetAngle())));
+        // SOTM
+        controller.rightTrigger()
+                .whileTrue(DriveCommands.joystickDriveAtAngle(drive, () -> -controller.getLeftY(),
+                        () -> -controller.getLeftX(),
+                        () -> Rotation2d.fromDegrees(ShotCalculator.getInstance().getLatest().robotTargetAngle())));
 
+        // Rotation2d hello = new (0)
         // Intake
         controller.leftTrigger().whileTrue(intake());
         controller.leftBumper().whileTrue(outake());
@@ -167,7 +170,12 @@ public class RobotContainer {
 
         controller.x().whileTrue(lower_hood());
 
-        controller.rightTrigger().whileTrue(shoot());
+        controller.rightTrigger().onTrue(Commands.runOnce(() -> ShotCalculator.getInstance().requestShot(true)))
+                .onFalse(Commands.runOnce(() -> ShotCalculator.getInstance().requestShot(false)));
+
+        controller.rightTrigger().and(() -> ShotCalculator.getInstance().getLatest().shootingReady())
+                .whileTrue(shoot());
+
         controller.rightBumper().whileTrue(pass());
 
         // // Shoot
@@ -188,11 +196,12 @@ public class RobotContainer {
         return Commands.startEnd(() -> {
             intake.setDeployPosition(IntakeConstants.reverseSoftLimit);
             intake.setRollerVoltage(13);
-            beltbed.setVoltage(0.0);
+            beltbed.setAuto();
+            // beltbed.setVoltage(0.0);
             // beltbed.set
         }, () -> {
             intake.stopRollers();
-            beltbed.setVoltage(0.0);
+            // beltbed.setVoltage(0.0);
         });
     }
 
@@ -213,8 +222,9 @@ public class RobotContainer {
                     intake.setRollerVoltage(6);
                     beltbed.setRollerVoltage(13);
                     feeder.setVoltage(13);
-                    flywheel.setVelocity(60);
-                    hood.setPivotPosition(15);
+                    // flywheel.setVelocity(60);
+                    flywheel.useCalculation();
+                    hood.useCalculation();
                 }, intake, beltbed, feeder, flywheel).withTimeout(999.0),
                 // After 3 seconds
                 Commands.runOnce(() -> {
@@ -228,7 +238,7 @@ public class RobotContainer {
                     intake.setDeployPosition(IntakeConstants.reverseSoftLimit);
                     beltbed.stopRollers();
                     feeder.stop();
-                    hood.setPivotPosition(0);
+                    // hood.setPivotPosition(0);
                     //
 
                 });

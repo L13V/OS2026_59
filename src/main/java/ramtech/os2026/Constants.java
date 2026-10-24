@@ -94,6 +94,8 @@ public final class Constants { // TODO: Make zones applicable for drum
         // Pivot
         public static final int pivotID = 48;
         public static final TalonFXConfiguration pivotConfig = new TalonFXConfiguration();
+        public static final double forwardSoftLimit = 24.0;
+        public static final double reverseSoftLimit = 0.0;
 
         static {
             pivotConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
@@ -114,9 +116,9 @@ public final class Constants { // TODO: Make zones applicable for drum
             pivotConfig.Slot0.kS = 0.0;
 
             pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-            pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 24.0; // TODO: Fix
+            pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = forwardSoftLimit; // TODO: Fix
             pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
-            pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = 0.0; // TODO: Fix
+            pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = reverseSoftLimit; // TODO: Fix
         }
         // Rollers
         public static final int rollerID = 49;

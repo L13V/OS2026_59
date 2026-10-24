@@ -107,11 +107,17 @@ public class BeltBedIOReal implements BeltBedIO {
                 break;
             case VOLTAGE:
                 pivotMotor.setVoltage(outputs.pivotVoltage);
-            case INTAKE:
-            double left = RobotState.getInstance().leftintake()/((IntakeConstants.forwardSoftLimit-IntakeConstants.reverseSoftLimit)); // 0-1
-            double right = RobotState.getInstance().rightintake()/((IntakeConstants.forwardSoftLimit-IntakeConstants.reverseSoftLimit)); // 0-1
-
-            pivotMotor.setControl(pivotPosition.withPosition(null));
+            case AUTO:
+                double diffAllowedPos = 0.1;
+                double leftPos = RobotState.getInstance().leftintakePos(); //Left intake feedback
+                double rightPos = RobotState.getInstance().rightintakePos(); //Right intake feedback
+                double maxIntakePos = IntakeConstants.forwardSoftLimit; //Most Inward
+                double higherIntakePos = Math.max(leftPos, rightPos); //More Inward
+                double lowerIntakePos = Math.min(leftPos, rightPos); //More Outward
+                double maxPivotPos = BeltBedConstants.forwardSoftLimit; // Most Upward
+                double pos = ((maxPivotPos / maxIntakePos)
+                        * Math.max(Math.min(higherIntakePos, (lowerIntakePos + diffAllowedPos)), 0));
+                pivotMotor.setControl(pivotPosition.withPosition(pos));
             default:
                 break;
         }

@@ -67,9 +67,9 @@ public class HoodIOReal implements HoodIO {
                 rightMotor.resumeFollowerMode();
                 break;
             case CALCULATED:
-                leftMotor.getClosedLoopController().setSetpoint(
-                        ShotCalculator.getInstance().getLatest().hoodAngle() - ShotCalculator.hoodMinAngle,
+                leftMotor.getClosedLoopController().setSetpoint(ShotCalculator.getInstance().getLatest().hoodAngle(),
                         ControlType.kPosition);
+                rightMotor.resumeFollowerMode();
             default:
                 break;
         }

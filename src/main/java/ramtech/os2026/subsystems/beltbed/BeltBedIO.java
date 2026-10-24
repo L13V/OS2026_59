@@ -30,7 +30,7 @@ public interface BeltBedIO {
     }
 
     public static enum BeltBedIOPivotOutputMode {
-        OFF, POSITION, VOLTAGE, INTAKE
+        OFF, POSITION, VOLTAGE, AUTO
     }
 
     @AutoLog

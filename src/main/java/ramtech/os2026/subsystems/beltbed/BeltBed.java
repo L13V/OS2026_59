@@ -62,6 +62,10 @@ public class BeltBed extends FullSubsystem {
         outputs.beltVoltageSetpoint = voltage;
     }
 
+    public void setAuto() {
+        outputs.pivotMode = BeltBedIOPivotOutputMode.AUTO;
+    }
+
     public void setPivotPosition(double position) {
         outputs.pivotMode = BeltBedIOPivotOutputMode.POSITION;
         outputs.pivotPositionSetpoint = position;

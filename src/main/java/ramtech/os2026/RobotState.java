@@ -148,16 +148,12 @@ public class RobotState {
         return globalState;
     }
 
-    public boolean imTrynaShootTheBallOrSomeShi() {
-        return false;
+    public Double leftintakePos() {
+        return leftintake.get();
     }
 
-    public Double leftintake() {
-        return leftintake();
-    }
-
-    public Double rightintake() {
-        return rightintake();
+    public Double rightintakePos() {
+        return rightintake.get();
     }
 
     /*

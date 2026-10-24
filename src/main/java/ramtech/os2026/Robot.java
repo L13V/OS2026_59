@@ -18,6 +18,7 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.littletonrobotics.urcl.URCL;
+import ramtech.os2026.subsystems.shooter.ShotCalculator;
 import ramtech.os2026.util.FullSubsystem;
 
 /**
@@ -95,6 +96,8 @@ public class Robot extends LoggedRobot {
         CommandScheduler.getInstance().run();
         FullSubsystem.runAllPeriodicAfterScheduler();
         RobotState.getInstance().publishState();
+        ShotCalculator.getInstance().update();
+        ShotCalculator.getInstance().publishShotParameters();
 
         // Return to non-RT thread priority (do not modify the first argument)
         // Threads.setCurrentThreadPriority(false, 10);

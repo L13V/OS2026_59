@@ -66,7 +66,7 @@ public class Flywheel extends FullSubsystem {
     }
 
     public void useCalculation() {
-        // outputs.mode = FlywheelIOOutputMode.CALCULATED;
+        outputs.mode = FlywheelIOOutputMode.CALCULATED;
     }
 
     public void stop() {
@@ -75,6 +75,6 @@ public class Flywheel extends FullSubsystem {
     }
 
     public double getVelocity() {
-        return ((inputs.leftAMotorRps + inputs.leftBMotorRps + inputs.rightAMotorRps + inputs.rightBMotorRps)/4.0);
+        return ((inputs.leftAMotorRps + inputs.leftBMotorRps + inputs.rightAMotorRps + inputs.rightBMotorRps) / 4.0);
     }
 }
