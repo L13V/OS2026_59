@@ -236,7 +236,7 @@ public final class Constants { // TODO: Make zones applicable for drum
 
         public static final boolean deployInverted = true; // TODO: Check
 
-        public static final double cosMultiplier = 1;
+        public static final double cosMultiplier = 2; // seconds
 
         static {
             deployLeftConfig.idleMode(IdleMode.kCoast);

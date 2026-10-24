@@ -8,11 +8,13 @@
 package ramtech.os2026;
 
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
@@ -75,6 +77,11 @@ public class RobotContainer {
 
     /** The container for the robot. Contains subsystems, OI devices, and commands. */
     public RobotContainer() { // TODO: add vision init
+
+        // deploy_intake
+        // intake
+        // shoot
+
         switch (Constants.currentMode) {
             case REAL:
                 // Real robot, instantiate hardware IO implementations
@@ -127,6 +134,11 @@ public class RobotContainer {
         RobotState.getInstance().setFlywheelRpsSupplier(flywheel::getVelocity);
         RobotState.getInstance().setHoodAngleSupplier(hood::getHoodAngle);
         RobotState.getInstance().setGyroAngleRateSupplier(drive::getGyroAngleRate);
+
+        NamedCommands.registerCommand("shoot", shoot());
+
+        NamedCommands.registerCommand("deploy_intake", deploy_intake());
+        NamedCommands.registerCommand("intake", intake());
 
         // Set up auto routines
         autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
@@ -205,6 +217,13 @@ public class RobotContainer {
         });
     }
 
+    public Command deploy_intake() {
+        return Commands.startEnd(() -> {
+            intake.setDeployPosition(IntakeConstants.reverseSoftLimit);
+            beltbed.setAuto();
+        }, () -> {});
+    }
+
     public Command outake() {
         return Commands.startEnd(() -> {
             intake.setDeployPosition(IntakeConstants.reverseSoftLimit);
@@ -244,17 +263,23 @@ public class RobotContainer {
                 });
     }
 
+    public Command intake_osc() {
+        return Commands.sequence(new WaitCommand(3.0), Commands.runOnce(() -> {
+            // After 3 seconds
+            intake.startOscillation();
+        })).finallyDo((interrupted -> {
+            intake.setDeployPosition(IntakeConstants.reverseSoftLimit);
+        }));
+    }
+
     public Command pass() {
-        return Commands.sequence(
-                // On first press
-                Commands.run(() -> {
-                    // On first press
-                    intake.setRollerVoltage(6);
-                    beltbed.setRollerVoltage(13);
-                    feeder.setVoltage(13);
-                    flywheel.setVelocity(85);
-                    hood.setPivotPosition(33);
-                }, intake, beltbed, feeder, flywheel).withTimeout(999.0),
+        return Commands.sequence(Commands.run(() -> {
+            intake.setRollerVoltage(6);
+            beltbed.setRollerVoltage(13);
+            feeder.setVoltage(13);
+            flywheel.setVelocity(85);
+            hood.setPivotPosition(33);
+        }, intake, beltbed, feeder, flywheel).withTimeout(999.0),
                 // After 3 seconds
                 Commands.runOnce(() -> {
                     // After 3 seconds
