@@ -53,8 +53,8 @@ public class ShotCalculator {
     private static final double shotCeiling = 2.8; // m
     private static final double rpsMin = 50;
     private static final double rpsMax = 85;
-    private static final double rpsBump = 0;
-    private static final double rpsMult = 1.95;
+    private static final double rpsBump = -1.0;
+    private static final double rpsMult = 2.0;
 
     public static final double hoodMinAngle = Math.toRadians(78);
     private static final double hoodRange = Math.toRadians(41);

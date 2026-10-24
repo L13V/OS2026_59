@@ -16,7 +16,7 @@ import edu.wpi.first.math.util.Units;
 
 public class DriveConstants {
     // Initial speed limit for NEO / MK4n L2+; refine using the measured speed on carpet.
-    public static final double maxSpeedMetersPerSec = 6.0;
+    public static final double maxSpeedMetersPerSec = 5.0;
     public static final double odometryFrequency = 100.0; // Hz
     // Distances between module steering centers: left-right and front-back, respectively.
     public static final double trackWidth = Units.inchesToMeters(23.75);
@@ -52,7 +52,7 @@ public class DriveConstants {
     public static final int backRightTurnCanId = 42;
 
     // Drive motor configuration
-    public static final int driveMotorCurrentLimit = 60;
+    public static final int driveMotorCurrentLimit = 40;
     public static final double wheelRadiusMeters = Units.inchesToMeters(2.0);
     public static final double driveMotorReduction = 5.9; // SDS MK4n L2+
     public static final DCMotor driveGearbox = DCMotor.getNEO(1);
@@ -64,7 +64,7 @@ public class DriveConstants {
     // Wheel Rad/Sec
 
     // Drive PID configuration
-    public static final double driveKp = 0.001;
+    public static final double driveKp = 0.1;
     public static final double driveKd = 0.0;
     public static final double driveKs = 0.0;
     public static final double driveKv = 0.1;
@@ -86,7 +86,7 @@ public class DriveConstants {
     public static final double turnEncoderVelocityFactor = (2 * Math.PI) / 60.0 / turnMotorReduction; // RPM -> Rad/Sec
 
     // Turn PID configuration
-    public static final double turnKp = 2.0;
+    public static final double turnKp = 3.0;
     public static final double turnKd = 0.0;
     public static final double turnSimP = 8.0;
     public static final double turnSimD = 0.0;

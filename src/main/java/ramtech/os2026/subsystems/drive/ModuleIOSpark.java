@@ -98,7 +98,7 @@ public class ModuleIOSpark implements ModuleIO {
         // Configure drive motor
         var driveConfig = new SparkMaxConfig();
         driveConfig.inverted(false).idleMode(IdleMode.kBrake).smartCurrentLimit(driveMotorCurrentLimit)
-                .voltageCompensation(12.0);
+                .voltageCompensation(10.0);
         driveConfig.encoder.positionConversionFactor(driveEncoderPositionFactor)
                 .velocityConversionFactor(driveEncoderVelocityFactor).uvwMeasurementPeriod(10).uvwAverageDepth(2);
         driveConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder).pid(driveKp, 0.0, driveKd);

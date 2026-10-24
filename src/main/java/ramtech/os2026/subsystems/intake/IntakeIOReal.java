@@ -15,6 +15,7 @@ import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -156,10 +157,15 @@ public class IntakeIOReal implements IntakeIO {
                         ControlType.kPosition);
                 break;
             case OSCILLATE:
-                double oscPos = Math.cos(((1 / IntakeConstants.cosMultiplier) * outputs.cosTimeSeconds * Math.PI) + 1);
+                // double oscPos = Math.cos(((1 / IntakeConstants.cosMultiplier) * outputs.cosTimeSeconds * Math.PI) + 1);
 
                 // double oscPos =
                 // double oscPos = outputs.cosTimeSeconds*(1/IntakeConstants.cosMultiplier);
+
+                double oscPos = MathUtil.clamp(
+                        (1 / IntakeConstants.cosMultiplier) * outputs.cosTimeSeconds
+                                * (IntakeConstants.forwardSoftLimit - IntakeConstants.reverseSoftLimit),
+                        IntakeConstants.reverseSoftLimit, IntakeConstants.forwardSoftLimit);
                 leftDeployMotor.getClosedLoopController().setSetpoint(oscPos, ControlType.kPosition);
                 rightDeployMotor.getClosedLoopController().setSetpoint(oscPos, ControlType.kPosition);
                 break;
