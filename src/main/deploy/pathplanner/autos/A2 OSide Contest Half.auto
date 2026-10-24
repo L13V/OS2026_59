@@ -11,6 +11,18 @@
           }
         },
         {
+          "type": "named",
+          "data": {
+            "name": "intake"
+          }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 3.0
+          }
+        },
+        {
           "type": "path",
           "data": {
             "pathName": "OSide Trench Contest Half"
@@ -19,7 +31,7 @@
         {
           "type": "path",
           "data": {
-            "pathName": "OSide Bump Return To Sweep"
+            "pathName": "Oside Trench Return To Mid"
           }
         },
         {
@@ -31,7 +43,7 @@
         {
           "type": "path",
           "data": {
-            "pathName": "OSide Bump Return To Catch"
+            "pathName": null
           }
         },
         {

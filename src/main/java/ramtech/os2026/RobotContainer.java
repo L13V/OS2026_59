@@ -238,9 +238,9 @@ public class RobotContainer {
                 // On first press
                 Commands.run(() -> {
                     // On first press
-                    intake.setRollerVoltage(6);
-                    beltbed.setRollerVoltage(13);
-                    feeder.setVoltage(13);
+                    intake.setRollerVoltage(4);
+                    beltbed.setRollerVoltage(9);
+                    feeder.setVoltage(9);
                     // flywheel.setVelocity(60);
                     flywheel.useCalculation();
                     hood.useCalculation();
@@ -274,9 +274,9 @@ public class RobotContainer {
 
     public Command pass() {
         return Commands.sequence(Commands.run(() -> {
-            intake.setRollerVoltage(6);
-            beltbed.setRollerVoltage(13);
-            feeder.setVoltage(13);
+            intake.setRollerVoltage(4);
+            beltbed.setRollerVoltage(9);
+            feeder.setVoltage(9);
             flywheel.setVelocity(85);
             hood.setPivotPosition(33);
         }, intake, beltbed, feeder, flywheel).withTimeout(999.0),

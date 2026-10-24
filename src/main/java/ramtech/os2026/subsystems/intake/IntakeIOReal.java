@@ -139,7 +139,7 @@ public class IntakeIOReal implements IntakeIO {
                 break;
             case VOLTAGE:
                 leftRollerMotor.setControl(
-                        rollerVoltage.withOutput(slewRate.calculate(outputs.rollerVoltageSetpoint, 60, 1000000)));
+                        rollerVoltage.withOutput(slewRate.calculate(outputs.rollerVoltageSetpoint, 30, 1000000)));
                 rightRollerMotor.setControl(rightFollower);
                 break;
             default:

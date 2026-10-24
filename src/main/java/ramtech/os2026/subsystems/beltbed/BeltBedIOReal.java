@@ -92,7 +92,7 @@ public class BeltBedIOReal implements BeltBedIO {
                 slewRate.reset(0.0);
                 break;
             case VOLTAGE:
-                rollerMotor.setVoltage((slewRate.calculate(outputs.beltVoltageSetpoint, 24, 1000000)));
+                rollerMotor.setVoltage((slewRate.calculate(outputs.beltVoltageSetpoint, 6, 1000000)));
                 break;
             default:
                 break;

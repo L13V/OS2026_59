@@ -128,7 +128,7 @@ public final class Constants { // TODO: Make zones applicable for drum
             rollerConfig.idleMode(IdleMode.kCoast);
             rollerConfig.inverted(false);
 
-            rollerConfig.smartCurrentLimit(50);
+            rollerConfig.smartCurrentLimit(80, 80);
         }
     }
 
@@ -146,7 +146,7 @@ public final class Constants { // TODO: Make zones applicable for drum
             // Left
             feederLeftMotorConfig.idleMode(IdleMode.kCoast);
             feederLeftMotorConfig.inverted(feederInverted);
-            feederLeftMotorConfig.smartCurrentLimit(70, 70);
+            feederLeftMotorConfig.smartCurrentLimit(60, 60);
 
             // Right
             feederRightMotorConfig.apply(feederLeftMotorConfig);
@@ -214,10 +214,10 @@ public final class Constants { // TODO: Make zones applicable for drum
             rollerMotorConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
 
             rollerMotorConfig.CurrentLimits.StatorCurrentLimitEnable = false;
-            rollerMotorConfig.CurrentLimits.StatorCurrentLimit = 70.0; // TODO: until its too slow.
-            rollerMotorConfig.CurrentLimits.SupplyCurrentLimit = 70.0;
+            rollerMotorConfig.CurrentLimits.StatorCurrentLimit = 30.0; // TODO: until its too slow.
+            rollerMotorConfig.CurrentLimits.SupplyCurrentLimit = 30.0;
             rollerMotorConfig.CurrentLimits.SupplyCurrentLowerLimit = 3.0; // 0.0 = disabled.
-            rollerMotorConfig.CurrentLimits.SupplyCurrentLowerTime = 30.0;
+            rollerMotorConfig.CurrentLimits.SupplyCurrentLowerTime = 10.0;
             rollerMotorConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
 
             rollerMotorConfig.Feedback.RotorToSensorRatio = 1.0;
@@ -240,7 +240,7 @@ public final class Constants { // TODO: Make zones applicable for drum
 
         static {
             deployLeftConfig.idleMode(IdleMode.kCoast);
-            deployLeftConfig.smartCurrentLimit(20, 20);
+            deployLeftConfig.smartCurrentLimit(10, 10);
 
             deployLeftConfig.encoder.positionConversionFactor(1.0);
             deployLeftConfig.encoder.velocityConversionFactor(1.0);
@@ -291,7 +291,7 @@ public final class Constants { // TODO: Make zones applicable for drum
         static {
             leftMotorConfig.idleMode(IdleMode.kBrake);
 
-            leftMotorConfig.smartCurrentLimit(20, 20);
+            leftMotorConfig.smartCurrentLimit(10, 10);
 
             leftMotorConfig.encoder.positionConversionFactor(1.0);
             leftMotorConfig.encoder.velocityConversionFactor(1.0);
