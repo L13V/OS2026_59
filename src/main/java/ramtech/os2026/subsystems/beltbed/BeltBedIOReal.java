@@ -92,7 +92,7 @@ public class BeltBedIOReal implements BeltBedIO {
                 slewRate.reset(0.0);
                 break;
             case VOLTAGE:
-                rollerMotor.setVoltage((slewRate.calculate(outputs.beltVoltageSetpoint, 6, 1000000)));
+                rollerMotor.setVoltage((slewRate.calculate(outputs.beltVoltageSetpoint, 4.2, 1000000)));
                 break;
             default:
                 break;
@@ -108,7 +108,7 @@ public class BeltBedIOReal implements BeltBedIO {
             case VOLTAGE:
                 pivotMotor.setVoltage(outputs.pivotVoltage);
             case AUTO:
-                double diffAllowedPos = 0.1;
+                double diffAllowedPos = 0.05;
                 double leftPos = RobotState.getInstance().leftintakePos(); //Left intake feedback
                 double rightPos = RobotState.getInstance().rightintakePos(); //Right intake feedback
                 double maxIntakePos = IntakeConstants.forwardSoftLimit; //Most Inward

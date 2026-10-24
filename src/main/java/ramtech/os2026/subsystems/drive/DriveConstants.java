@@ -16,7 +16,7 @@ import edu.wpi.first.math.util.Units;
 
 public class DriveConstants {
     // Initial speed limit for NEO / MK4n L2+; refine using the measured speed on carpet.
-    public static final double maxSpeedMetersPerSec = 5.0;
+    public static final double maxSpeedMetersPerSec = 6.0;
     public static final double odometryFrequency = 100.0; // Hz
     // Distances between module steering centers: left-right and front-back, respectively.
     public static final double trackWidth = Units.inchesToMeters(23.75);
@@ -29,9 +29,9 @@ public class DriveConstants {
 
     // Zeroed rotation values for each module, see setup instructions
     public static final Rotation2d frontLeftZeroRotation = new Rotation2d(0.77);
-    public static final Rotation2d frontRightZeroRotation = new Rotation2d(2.06);
-    public static final Rotation2d backLeftZeroRotation = new Rotation2d(2.37);
-    public static final Rotation2d backRightZeroRotation = new Rotation2d(2.17);
+    public static final Rotation2d frontRightZeroRotation = new Rotation2d(2.08);
+    public static final Rotation2d backLeftZeroRotation = new Rotation2d(2.34);
+    public static final Rotation2d backRightZeroRotation = new Rotation2d(2.76);
 
     // Device CAN IDs
     public static final int pigeonCanId = 2;
@@ -52,7 +52,7 @@ public class DriveConstants {
     public static final int backRightTurnCanId = 42;
 
     // Drive motor configuration
-    public static final int driveMotorCurrentLimit = 40;
+    public static final int driveMotorCurrentLimit = 35;
     public static final double wheelRadiusMeters = Units.inchesToMeters(2.0);
     public static final double driveMotorReduction = 5.9; // SDS MK4n L2+
     public static final DCMotor driveGearbox = DCMotor.getNEO(1);
@@ -64,10 +64,10 @@ public class DriveConstants {
     // Wheel Rad/Sec
 
     // Drive PID configuration
-    public static final double driveKp = 0.1;
+    public static final double driveKp = 0.0001;
     public static final double driveKd = 0.0;
     public static final double driveKs = 0.0;
-    public static final double driveKv = 0.1;
+    public static final double driveKv = 0.15;
     public static final double driveSimP = 0.05;
     public static final double driveSimD = 0.0;
     public static final double driveSimKs = 0.0;
@@ -75,7 +75,7 @@ public class DriveConstants {
 
     // Turn motor configuration
     public static final boolean turnInverted = true;
-    public static final int turnMotorCurrentLimit = 20;
+    public static final int turnMotorCurrentLimit = 15;
     public static final double turnMotorReduction = 18.75; // SDS MK4n steering reduction
     public static final DCMotor turnGearbox = DCMotor.getNEO(1);
 

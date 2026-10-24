@@ -16,15 +16,15 @@
     },
     {
       "anchor": {
-        "x": 7.6,
+        "x": 7.8,
         "y": 6.34
       },
       "prevControl": {
-        "x": 7.246446609406726,
+        "x": 7.446446609406726,
         "y": 6.693553390593274
       },
       "nextControl": {
-        "x": 7.953553390593273,
+        "x": 8.153553390593274,
         "y": 5.986446609406726
       },
       "isLocked": false,
@@ -32,15 +32,15 @@
     },
     {
       "anchor": {
-        "x": 7.6,
+        "x": 7.8,
         "y": 4.74
       },
       "prevControl": {
-        "x": 7.776776695296636,
+        "x": 7.976776695296636,
         "y": 4.916776695296637
       },
       "nextControl": {
-        "x": 7.423223304703363,
+        "x": 7.623223304703363,
         "y": 4.563223304703364
       },
       "isLocked": false,
@@ -64,11 +64,11 @@
     },
     {
       "anchor": {
-        "x": 6.421272522522522,
+        "x": 6.4,
         "y": 7.44
       },
       "prevControl": {
-        "x": 5.921272522522522,
+        "x": 5.9,
         "y": 7.44
       },
       "nextControl": null,
@@ -96,11 +96,24 @@
       "minWaypointRelativePos": 0.7,
       "maxWaypointRelativePos": 2.7,
       "constraints": {
-        "maxVelocity": 2.0,
+        "maxVelocity": 1.6,
         "maxAcceleration": 9.0,
         "maxAngularVelocity": 360.0,
         "maxAngularAcceleration": 1464.0,
         "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    },
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0,
+      "maxWaypointRelativePos": 0.05,
+      "constraints": {
+        "maxVelocity": 2.5,
+        "maxAcceleration": 9.0,
+        "maxAngularVelocity": 360.0,
+        "maxAngularAcceleration": 720.0,
+        "nominalVoltage": 10.0,
         "unlimited": false
       }
     }

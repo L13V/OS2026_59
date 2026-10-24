@@ -3,16 +3,16 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.0,
-        "y": 0.6
+        "x": 3.2,
+        "y": 0.7
       },
       "prevControl": null,
       "nextControl": {
-        "x": 4.25,
-        "y": 0.5999999999999996
+        "x": 3.45,
+        "y": 0.6999999999999996
       },
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Oside Shot Pos"
     },
     {
       "anchor": {
@@ -64,16 +64,16 @@
     },
     {
       "anchor": {
-        "x": 5.8,
-        "y": 2.7
+        "x": 6.4,
+        "y": 0.6
       },
       "prevControl": {
-        "x": 6.3,
-        "y": 2.7
+        "x": 5.9,
+        "y": 0.6
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "OSide Trench Back"
     }
   ],
   "rotationTargets": [
@@ -86,7 +86,7 @@
       "rotationDegrees": 91.0
     },
     {
-      "waypointRelativePos": 2.31,
+      "waypointRelativePos": 2.7,
       "rotationDegrees": 180.0
     }
   ],
@@ -129,13 +129,13 @@
   },
   "goalEndState": {
     "velocity": 5.0,
-    "rotation": -90.0
+    "rotation": 0.0
   },
   "reversed": false,
   "folder": null,
   "idealStartingState": {
     "velocity": 5.0,
-    "rotation": -14.999999999999998
+    "rotation": -113.5
   },
   "useDefaultConstraints": true
 }

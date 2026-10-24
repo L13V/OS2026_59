@@ -64,16 +64,16 @@
     },
     {
       "anchor": {
-        "x": 5.8,
-        "y": 2.7
+        "x": 6.4,
+        "y": 0.6
       },
       "prevControl": {
-        "x": 6.3,
-        "y": 2.7
+        "x": 5.9,
+        "y": 0.6
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "OSide Trench Back"
     }
   ],
   "rotationTargets": [
@@ -86,7 +86,7 @@
       "rotationDegrees": 105.00000000000001
     },
     {
-      "waypointRelativePos": 2.6,
+      "waypointRelativePos": 2.7,
       "rotationDegrees": 180.0
     }
   ],
@@ -140,7 +140,7 @@
   },
   "goalEndState": {
     "velocity": 5.0,
-    "rotation": -90.0
+    "rotation": 0.0
   },
   "reversed": false,
   "folder": null,

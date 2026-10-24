@@ -11,18 +11,6 @@
           }
         },
         {
-          "type": "named",
-          "data": {
-            "name": "intake"
-          }
-        },
-        {
-          "type": "wait",
-          "data": {
-            "waitTime": 3.0
-          }
-        },
-        {
           "type": "path",
           "data": {
             "pathName": "DSide Trench Contest Half"
@@ -37,6 +25,12 @@
         {
           "type": "path",
           "data": {
+            "pathName": "DSide Approach"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
             "pathName": "DSide Trench Safe Half"
           }
         },
@@ -44,6 +38,12 @@
           "type": "path",
           "data": {
             "pathName": "DSide Bump Return To Sweep"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "DSide Approach"
           }
         },
         {

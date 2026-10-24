@@ -58,7 +58,7 @@ public class FeederIOReal implements FeederIO {
                 slewRate.reset(0);
                 break;
             case VOLTAGE:
-                leftMotor.setVoltage(slewRate.calculate(outputs.feederVoltageSetpoint, 15, 10000000));
+                leftMotor.setVoltage(slewRate.calculate(outputs.feederVoltageSetpoint, 20, 10000000));
                 rightMotor.resumeFollowerMode();
                 break;
             default:

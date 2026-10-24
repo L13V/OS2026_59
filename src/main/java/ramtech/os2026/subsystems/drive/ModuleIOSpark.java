@@ -97,8 +97,8 @@ public class ModuleIOSpark implements ModuleIO {
 
         // Configure drive motor
         var driveConfig = new SparkMaxConfig();
-        driveConfig.inverted(false).idleMode(IdleMode.kBrake).smartCurrentLimit(driveMotorCurrentLimit)
-                .voltageCompensation(10.0);
+        driveConfig.inverted(false).idleMode(IdleMode.kBrake)
+                .smartCurrentLimit(driveMotorCurrentLimit, driveMotorCurrentLimit).voltageCompensation(10.0);
         driveConfig.encoder.positionConversionFactor(driveEncoderPositionFactor)
                 .velocityConversionFactor(driveEncoderVelocityFactor).uvwMeasurementPeriod(10).uvwAverageDepth(2);
         driveConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder).pid(driveKp, 0.0, driveKd);
@@ -113,8 +113,8 @@ public class ModuleIOSpark implements ModuleIO {
 
         // Configure turn motor
         var turnConfig = new SparkMaxConfig();
-        turnConfig.inverted(turnInverted).idleMode(IdleMode.kBrake).smartCurrentLimit(turnMotorCurrentLimit)
-                .voltageCompensation(12.0);
+        turnConfig.inverted(turnInverted).idleMode(IdleMode.kBrake)
+                .smartCurrentLimit(turnMotorCurrentLimit, turnMotorCurrentLimit).voltageCompensation(10.0);
         turnConfig.encoder.positionConversionFactor(turnEncoderPositionFactor)
                 .velocityConversionFactor(turnEncoderVelocityFactor).uvwAverageDepth(2);
         turnConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder).positionWrappingEnabled(true)

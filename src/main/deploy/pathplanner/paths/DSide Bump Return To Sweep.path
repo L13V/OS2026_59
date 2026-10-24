@@ -3,12 +3,12 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 6.421272522522522,
+        "x": 6.4,
         "y": 7.44
       },
       "prevControl": null,
       "nextControl": {
-        "x": 6.171272522522522,
+        "x": 6.15,
         "y": 7.44
       },
       "isLocked": false,
@@ -31,7 +31,7 @@
   "rotationTargets": [
     {
       "waypointRelativePos": 0.7,
-      "rotationDegrees": 0.0
+      "rotationDegrees": 90.0
     },
     {
       "waypointRelativePos": 0.85,
@@ -44,8 +44,8 @@
       "minWaypointRelativePos": 0.8,
       "maxWaypointRelativePos": 1.0,
       "constraints": {
-        "maxVelocity": 0.1,
-        "maxAcceleration": 0.1,
+        "maxVelocity": 5.0,
+        "maxAcceleration": 9.0,
         "maxAngularVelocity": 360.0,
         "maxAngularAcceleration": 360.0,
         "nominalVoltage": 10.0,
@@ -57,14 +57,9 @@
   "eventMarkers": [
     {
       "name": "shoot",
-      "waypointRelativePos": 0.83,
+      "waypointRelativePos": 0.85,
       "endWaypointRelativePos": null,
-      "command": {
-        "type": "named",
-        "data": {
-          "name": "shoot"
-        }
-      }
+      "command": null
     }
   ],
   "globalConstraints": {

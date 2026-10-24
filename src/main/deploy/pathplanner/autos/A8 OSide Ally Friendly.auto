@@ -23,12 +23,6 @@
           }
         },
         {
-          "type": "named",
-          "data": {
-            "name": "deploy_intake"
-          }
-        },
-        {
           "type": "path",
           "data": {
             "pathName": "OSide Trench Ally Half"

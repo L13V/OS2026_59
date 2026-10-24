@@ -103,9 +103,9 @@ public final class Constants { // TODO: Make zones applicable for drum
 
             pivotConfig.CurrentLimits.StatorCurrentLimitEnable = false;
             pivotConfig.CurrentLimits.StatorCurrentLimit = 20.0; // TODO: until its too slow.
-            pivotConfig.CurrentLimits.SupplyCurrentLimit = 5.0;
-            pivotConfig.CurrentLimits.SupplyCurrentLowerLimit = 1.0; // 0.0 = disabled.
-            // pivotConfig.CurrentLimits.SupplyCurrentLowerTime = 15.0;
+            pivotConfig.CurrentLimits.SupplyCurrentLimit = 3.0;
+            pivotConfig.CurrentLimits.SupplyCurrentLowerLimit = 0.0; // 0.0 = disabled.
+            pivotConfig.CurrentLimits.SupplyCurrentLowerTime = 10.0;
 
             pivotConfig.Feedback.RotorToSensorRatio = 1.0;
             pivotConfig.Feedback.SensorToMechanismRatio = 1.0;
@@ -146,7 +146,7 @@ public final class Constants { // TODO: Make zones applicable for drum
             // Left
             feederLeftMotorConfig.idleMode(IdleMode.kCoast);
             feederLeftMotorConfig.inverted(feederInverted);
-            feederLeftMotorConfig.smartCurrentLimit(60, 60);
+            feederLeftMotorConfig.smartCurrentLimit(80, 60);
 
             // Right
             feederRightMotorConfig.apply(feederLeftMotorConfig);
