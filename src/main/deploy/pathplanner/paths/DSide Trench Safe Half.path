@@ -3,16 +3,16 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.0,
-        "y": 7.44
+        "x": 3.2,
+        "y": 7.34
       },
       "prevControl": null,
       "nextControl": {
-        "x": 4.25,
-        "y": 7.44
+        "x": 4.2,
+        "y": 7.34
       },
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "DSide Shot Pos"
     },
     {
       "anchor": {
@@ -64,22 +64,26 @@
     },
     {
       "anchor": {
-        "x": 5.8,
-        "y": 5.34
+        "x": 6.421272522522522,
+        "y": 7.44
       },
       "prevControl": {
-        "x": 6.3,
-        "y": 5.34
+        "x": 6.921272522522522,
+        "y": 7.44
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "DSide Trench Back"
     }
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.6,
-      "rotationDegrees": 14.999999999999998
+      "waypointRelativePos": 0.15,
+      "rotationDegrees": 106.0
+    },
+    {
+      "waypointRelativePos": 0.3,
+      "rotationDegrees": 0.0
     },
     {
       "waypointRelativePos": 1.5,
@@ -96,11 +100,24 @@
       "minWaypointRelativePos": 1.1,
       "maxWaypointRelativePos": 4.0,
       "constraints": {
-        "maxVelocity": 1.8,
+        "maxVelocity": 2.5,
         "maxAcceleration": 12.0,
         "maxAngularVelocity": 360.0,
         "maxAngularAcceleration": 1464.0,
         "nominalVoltage": 11.0,
+        "unlimited": false
+      }
+    },
+    {
+      "name": "Shot",
+      "minWaypointRelativePos": 0,
+      "maxWaypointRelativePos": 0.15,
+      "constraints": {
+        "maxVelocity": 0.1,
+        "maxAcceleration": 0.1,
+        "maxAngularVelocity": 360.0,
+        "maxAngularAcceleration": 360.0,
+        "nominalVoltage": 10.0,
         "unlimited": false
       }
     }
@@ -108,8 +125,19 @@
   "pointTowardsZones": [],
   "eventMarkers": [
     {
+      "name": "shoot",
+      "waypointRelativePos": 0.0,
+      "endWaypointRelativePos": 0.15,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "shoot"
+        }
+      }
+    },
+    {
       "name": "intake",
-      "waypointRelativePos": 0.01,
+      "waypointRelativePos": 0.3,
       "endWaypointRelativePos": 3.99,
       "command": {
         "type": "named",
@@ -117,36 +145,25 @@
           "name": "intake"
         }
       }
-    },
-    {
-      "name": "center_turret",
-      "waypointRelativePos": 3.8,
-      "endWaypointRelativePos": 4.0,
-      "command": {
-        "type": "named",
-        "data": {
-          "name": "center_turret"
-        }
-      }
     }
   ],
   "globalConstraints": {
-    "maxVelocity": 3.6,
-    "maxAcceleration": 12.0,
+    "maxVelocity": 5.0,
+    "maxAcceleration": 9.0,
     "maxAngularVelocity": 360.0,
     "maxAngularAcceleration": 720.0,
-    "nominalVoltage": 12.0,
+    "nominalVoltage": 10.0,
     "unlimited": false
   },
   "goalEndState": {
     "velocity": 5.0,
-    "rotation": 90.0
+    "rotation": 0.0
   },
   "reversed": false,
   "folder": null,
   "idealStartingState": {
     "velocity": 5.0,
-    "rotation": 14.999999999999998
+    "rotation": 113.5
   },
   "useDefaultConstraints": true
 }

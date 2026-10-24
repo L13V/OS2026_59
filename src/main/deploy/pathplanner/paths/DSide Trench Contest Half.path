@@ -64,16 +64,16 @@
     },
     {
       "anchor": {
-        "x": 5.8,
-        "y": 5.34
+        "x": 6.421272522522522,
+        "y": 7.44
       },
       "prevControl": {
-        "x": 6.3,
-        "y": 5.34
+        "x": 5.921272522522522,
+        "y": 7.44
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "DSide Trench Back"
     }
   ],
   "rotationTargets": [
@@ -96,8 +96,8 @@
       "minWaypointRelativePos": 0.7,
       "maxWaypointRelativePos": 2.7,
       "constraints": {
-        "maxVelocity": 1.5,
-        "maxAcceleration": 12.0,
+        "maxVelocity": 2.0,
+        "maxAcceleration": 9.0,
         "maxAngularVelocity": 360.0,
         "maxAngularAcceleration": 1464.0,
         "nominalVoltage": 12.0,
@@ -128,30 +128,19 @@
           "name": "intake"
         }
       }
-    },
-    {
-      "name": "center_turret",
-      "waypointRelativePos": 3.8,
-      "endWaypointRelativePos": 4.0,
-      "command": {
-        "type": "named",
-        "data": {
-          "name": "center_turret"
-        }
-      }
     }
   ],
   "globalConstraints": {
-    "maxVelocity": 3.6,
-    "maxAcceleration": 12.0,
+    "maxVelocity": 5.0,
+    "maxAcceleration": 9.0,
     "maxAngularVelocity": 360.0,
     "maxAngularAcceleration": 720.0,
-    "nominalVoltage": 12.0,
+    "nominalVoltage": 10.0,
     "unlimited": false
   },
   "goalEndState": {
     "velocity": 5.0,
-    "rotation": 90.0
+    "rotation": 0.0
   },
   "reversed": false,
   "folder": null,

@@ -31,13 +31,19 @@
         {
           "type": "path",
           "data": {
-            "pathName": "DSide Bump Return To Catch"
+            "pathName": "DSide Bump Return To Sweep"
           }
         },
         {
-          "type": "named",
+          "type": "path",
           "data": {
-            "name": "shoot"
+            "pathName": "DSide Trench Safe Half"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "DSide Bump Return To Sweep"
           }
         }
       ]
